@@ -205,8 +205,17 @@ export function QuotationForm() {
   const validate = useCallback((): boolean => {
     const errs: FormErrors = {};
     if (!selectedCustomer) errs.customer = 'Please select a customer';
-    if (!validUntil) errs.validUntil = 'Valid Until date is required';
-    else if (new Date(validUntil) <= new Date()) errs.validUntil = 'Date must be in the future';
+    if (!validUntil) {
+      errs.validUntil = 'Valid Until date is required';
+    } else if (!isEdit) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const valDate = new Date(validUntil);
+      valDate.setHours(0, 0, 0, 0);
+      if (valDate < today) {
+        errs.validUntil = 'Date must be today or in the future';
+      }
+    }
 
     const validItems = items.filter((i) => i.description.trim());
     if (validItems.length === 0) errs.items = 'Please add at least one item with description';
@@ -217,7 +226,7 @@ export function QuotationForm() {
 
     setErrors(errs);
     return Object.keys(errs).length === 0;
-  }, [selectedCustomer, validUntil, quotationDate, items]);
+  }, [selectedCustomer, validUntil, quotationDate, items, isEdit]);
 
   // -------------------------------------------------------------------------
   // Row Handlers
@@ -243,7 +252,10 @@ export function QuotationForm() {
   // -------------------------------------------------------------------------
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate() || !selectedCustomer) return;
+    if (!validate() || !selectedCustomer) {
+      toast.error('Mohon periksa data formulir. Terdapat isian yang belum valid.');
+      return;
+    }
 
     const mappedItems = items
       .filter((i) => i.description.trim())
@@ -290,8 +302,11 @@ export function QuotationForm() {
         toast.success('Quotation created successfully!');
         navigate('/internal');
       }
-    } catch {
-      toast.error(isEdit ? 'Failed to update quotation. Please try again.' : 'Failed to create quotation. Please try again.');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string; error?: string } } };
+      const serverMsg = axiosErr?.response?.data?.message || axiosErr?.response?.data?.error;
+      toast.error(serverMsg ? `Gagal menyimpan: ${serverMsg}` : (isEdit ? 'Failed to update quotation. Please try again.' : 'Failed to create quotation. Please try again.'));
+      console.error('[QuotationForm] Save error:', err);
     }
   };
 

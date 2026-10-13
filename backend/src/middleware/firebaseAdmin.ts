@@ -1,18 +1,40 @@
 import * as admin from 'firebase-admin';
+import * as fs from 'fs';
+import * as path from 'path';
 
-// Initialize Firebase Admin SDK using Application Default Credentials (ADC)
-// On Cloud Run, ADC automatically uses the service account attached to the Cloud Run service.
-// Locally, set GOOGLE_APPLICATION_CREDENTIALS env var to point to a service account key JSON.
 if (!admin.apps.length) {
+  let credential: admin.credential.Credential;
+
+  const credEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  const resolvedCred = credEnv ? (path.isAbsolute(credEnv) ? credEnv : path.resolve(process.cwd(), credEnv)) : null;
+
+  if (resolvedCred && fs.existsSync(resolvedCred)) {
+    const sa = JSON.parse(fs.readFileSync(resolvedCred, 'utf8'));
+    credential = admin.credential.cert(sa);
+  } else {
+    const candidates = [
+      path.resolve(process.cwd(), 'bossquh-firebase-adminsdk-fbsvc-7fedc56a3d.json'),
+      path.resolve(process.cwd(), '../bossquh-firebase-adminsdk-fbsvc-7fedc56a3d.json'),
+      path.resolve(__dirname, '../../../bossquh-firebase-adminsdk-fbsvc-7fedc56a3d.json'),
+      path.resolve(__dirname, '../../bossquh-firebase-adminsdk-fbsvc-7fedc56a3d.json'),
+    ];
+    const found = candidates.find((p) => fs.existsSync(p));
+    if (found) {
+      const sa = JSON.parse(fs.readFileSync(found, 'utf8'));
+      credential = admin.credential.cert(sa);
+    } else {
+      credential = admin.credential.applicationDefault();
+    }
+  }
+
   admin.initializeApp({
-    credential: admin.credential.applicationDefault(),
-    projectId: process.env.FIREBASE_PROJECT_ID,
+    credential,
+    projectId: process.env.FIREBASE_PROJECT_ID || 'bossquh',
   });
 }
 
 const db: admin.firestore.Firestore = admin.firestore();
 db.settings({ ignoreUndefinedProperties: true });
 const auth: admin.auth.Auth = admin.auth();
-
 
 export { db, auth, admin };
