@@ -1,9 +1,9 @@
 # Business Logic & Program Rules — Bossquh CRM
 
-> **Status:** Living Document — Single Source of Truth untuk aturan logika program
+> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.5.0
 > **Google Cloud Project:** `bossquh` · **Owner:** `yandih.id@gmail.com`
 > **Wajib Dibaca:** Semua agen dan developer WAJIB membaca dokumen ini sebelum menulis kode operasional
-> **Last Updated:** 2026-10-13
+> **Last Updated:** 2026-10-13 (v1.5.0 Architecture & Process Visualization)
 
 ---
 
@@ -689,6 +689,29 @@ URL: /q/:token
 - **Loading:** SELALU gunakan skeleton shimmer — JANGAN gunakan bare spinner
 - **Error:** SELALU sertakan tombol retry atau action lanjutan
 
+### 6.5 System Architecture & Process Visualization (`/internal/architecture`)
+
+Modul dokumentasi visual dan tata kelola sistem interaktif internal yang merender 5 mode diagram resmi menggunakan engine Archify:
+
+1. **Architecture Mode (`/diagrams/architecture.html`)**:
+   - Menampilkan 10 komponen infrastruktur inti (Staff Portal, Customer View, Firebase Hosting, Cloud Run API `bossquh-api`, Firebase Auth, Cloud Storage Capability Tokens, Firestore Quotes, Links, Collab/Messages, TTL Cleaner).
+   - Memvisualisasikan batas komputasi Zero-Trust dan isolasi layanan serverless.
+2. **Workflow Mode (`/diagrams/workflow.html`)**:
+   - Memodelkan tata kelola lintas 4 swimlane: Sales Staff, Cloud Run API, Customer Recipient, dan Firestore TTL & State Guard.
+   - Menggambarkan *unmistakable happy path* mulai dari draft hingga komit persetujuan, serta jalur pengecualian (404, 409, 410).
+3. **Sequence Mode (`/diagrams/sequence.html`)**:
+   - Memetakan trace siklus validasi 7-langkah token publik (`GET /verify-link/:token`), komit atomik `WriteBatch` (`POST /customer-action/:token`), dan eksekusi background TTL auto-purge.
+4. **Dataflow Mode (`/diagrams/dataflow.html`)**:
+   - Menggambarkan perjalanan data bebas N+1 melalui *write-time denormalization*, pemecahan batch sinkronisasi profil pelanggan (`CHUNK_SIZE = 400`), dan listener realtime pesan negosiasi.
+5. **Lifecycle Mode (`/diagrams/lifecycle.html`)**:
+   - Memodelkan mesin status dokumen penawaran: `DRAFT` → `SENT` → `APPROVED` / `REJECTED` / `EXPIRED`.
+   - Mengunci garansi immutabilitas status terminal (§2.3 Aturan #2) dan proteksi penghapusan dokumen penawaran (§2.3 Aturan #1).
+
+**Penyimpanan & Hosting Diagram:**
+- Sumber JSON kandidat tersimpan di `docs/diagrams/*.candidate.json`.
+- Output mandiri terkompilasi HTML tersimpan di `frontend/public/diagrams/*.html`.
+- Pengaturan `X-Frame-Options` pada `firebase.json` wajib disetel ke `SAMEORIGIN` untuk memungkinkan render iframe internal yang aman dari serangan clickjacking.
+
 ---
 
 ## BAGIAN 7: COMPOSITE INDEXES (Firestore)
@@ -838,5 +861,19 @@ await batch.commit();
   - Mengoptimasi `backend/Dockerfile` dengan multi-stage build, `npm prune --production`, dan eksekusi non-root `USER node`.
 - **Verification & Testing**:
   - Menyediakan 17 unit tests pada 8 test suites di `backend/test/business-logic.test.ts` untuk verifikasi kalkulasi finansial aman integer, immutabilitas status terminal, proteksi penghapusan penawaran & pelanggan, kompleksitas password & pencegahan self-delete, batch chunking, serta format response error & health check standar.
+
+### v1.5.0 — System Architecture Visualization & Interactive Process Documentation (13 Oktober 2026)
+- **Archify Engine Integration**:
+  - Pemasangan engine `archify` (v3.0) pada direktori skill `.agents/skills/archify` dan global runtime Antigravity.
+  - Kompilasi 5 modul visualisasi SVG mandiri berkualitas *showcase* ke `frontend/public/diagrams/`:
+    1. `architecture.html`: Topologi 10 komponen GCP serverless dan batas Zero-Trust.
+    2. `workflow.html`: Tata kelola alur kerja 4 swimlane (Staff, API, Customer, Guard) dengan happy path dan branch 404/409/410.
+    3. `sequence.html`: Trace 7-langkah validasi `/verify-link/:token` dan eksekusi atomik `WriteBatch` `/customer-action`.
+    4. `dataflow.html`: Perjalanan data bebas N+1, chunked batch sync (400 ops), dan streaming chat negotiation.
+    5. `lifecycle.html`: State machine quotation (`DRAFT` → `SENT` → `APPROVED` / `REJECTED` / `EXPIRED`) dengan garansi immutabilitas.
+- **Frontend Interactive Module**:
+  - Implementasi halaman dedicated `SystemArchitecture.tsx` dan `SystemArchitecture.module.css` yang dilengkapi tab selector, embedded interactive viewer, serta dekonstruksi teknis sub-fase langsung dari `business-logic.md`.
+  - Penambahan menu navigasi "Sistem & Arsitektur" pada `Sidebar.tsx` dan pendaftaran protected route `/internal/architecture` di `App.tsx`.
+  - Penyesuaian `X-Frame-Options` pada `firebase.json` menjadi `SAMEORIGIN` agar viewer iframe internal dapat dirender secara aman.
 
 

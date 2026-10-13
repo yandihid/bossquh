@@ -1,8 +1,8 @@
 # Bossquh CRM — Product Requirements Document (PRD) & Design System
 
-> **Single Source of Truth** · Version 1.4.0 · Last Updated: 2026-10-13
+> **Single Source of Truth** · Version 1.5.0 · Last Updated: 2026-10-13
 > **Google Cloud Project:** `bossquh` · **Owner:** yandih.id@gmail.com
-> **Stack:** React 19 · Zustand · Firebase Hosting · Node.js Cloud Run · Firestore
+> **Stack:** React 19 · Zustand · Firebase Hosting · Node.js Cloud Run · Firestore · Archify Engine
 
 ---
 
@@ -14,12 +14,13 @@
 - Membuat, mengedit, dan melacak penawaran bisnis (*quotation*) secara *real-time*
 - Mendistribusikan tautan penawaran unik kepada *customer* dengan batas waktu otomatis
 - Menerima respons persetujuan (*approve/reject*) dan catatan dari *customer* tanpa memerlukan akun
+- Memvisualisasikan arsitektur sistem, aliran data, dan tata kelola alur kerja secara interaktif
 
 ### 1.2 Target Pengguna
 
 | Persona | Akses | Kebutuhan Utama |
 |---------|-------|-----------------|
-| **Internal Staff** | `/internal/*` (Firebase Auth) | CRUD quotation, tracking status, generate link |
+| **Internal Staff** | `/internal/*` (Firebase Auth) | CRUD quotation, tracking status, generate link, monitoring sistem & arsitektur |
 | **Customer** | `/q/:token` (token-only) | Review penawaran, approve/reject, tambah catatan |
 
 ### 1.3 Definition of Done (DoD)
@@ -31,6 +32,7 @@
 - [x] Struktur frontend mengikuti hierarki enterprise: `/features`, `/layout`, `/hooks`, `/context`, `/utils`
 - [x] UI/UX Pro Max Skill diterapkan: WCAG AA, mobile-first, cursor-pointer, hover states, support Dark/Light Mode
 - [x] FinOps: Cloud Run min=0, max=2 instances
+- [x] Modul Sistem & Arsitektur interaktif (`/internal/architecture`) dengan 5 mode visualisasi diagram Archify (Architecture, Workflow, Sequence, Dataflow, Lifecycle)
 
 ---
 
@@ -569,6 +571,24 @@ Remediasi menyeluruh terhadap temuan audit kematangan proyek (*project maturity 
   - Menulis test suite komprehensif `backend/test/business-logic.test.ts` (17 tests pada 8 suites mencakup kalkulasi finansial integer, immutabilitas status terminal, proteksi penghapusan penawaran & kustomer, pencegahan self-delete, validasi kompleksitas password, batch chunking, dan format response error & health check standar).
   - Mengonfigurasi ESLint dengan TypeScript parser dan rule strict pada backend.
   - Seluruh verifikasi pengujian (`npm test`), build (`npm run build`), dan linting (`npm run lint`) lulus 100% dengan status hijau (*zero errors, zero warnings*).
+
+### v1.5.0 — System Architecture Visualization & Interactive Process Documentation (13 Oktober 2026)
+Penyediaan dokumentasi sistem komprehensif dan visualisasi interaktif formal berbasis engine Archify (v3.0):
+
+- **Archify Skill Installation & Integration**:
+  - Memasang skill resmi `archify` di repositori internal `.agents/skills/archify` serta lingkungan runtime Antigravity builtin.
+  - Mengompilasi 5 artefak diagram interaktif mandiri (*standalone showcase quality*) ke folder publik `frontend/public/diagrams/`:
+    1. **Architecture Diagram (`architecture.html`)**: Memetakan 10 komponen cloud serverless (Staff Portal, Customer View, Firebase Hosting, Cloud Run API `bossquh-api`, Firebase Auth, Storage Capability Tokens, Firestore Quotes, Links, Collab/Messages, TTL Cleaner), batas Google Cloud Platform, dan isolasi Zero-Trust security group.
+    2. **Workflow Diagram (`workflow.html`)**: Memodelkan tata kelola alur kerja 4 swimlane (Sales Staff, Cloud Run API, Customer Recipient, Firestore TTL & State Guard), happy path pengiriman penawaran, serta penanganan rute pengecualian (404, 409, 410).
+    3. **Sequence Diagram (`sequence.html`)**: Menggambarkan trace interaksi siklus validasi 7-langkah token publik (`GET /verify-link/:token`), eksekusi transaksi atomik `WriteBatch` (`POST /customer-action/:token`), dan pembersihan otomatis background TTL.
+    4. **Dataflow Diagram (`dataflow.html`)**: Memetakan perjalanan data anti-N+1 via *write-time denormalization*, pemecahan batch sinkronisasi profil pelanggan (`CHUNK_SIZE = 400`), dan listener realtime chat negosiasi.
+    5. **Lifecycle Diagram (`lifecycle.html`)**: Memodelkan mesin status dokumen penawaran (`DRAFT` → `SENT` → `APPROVED` / `REJECTED` / `EXPIRED`), garansi immutabilitas status terminal (§2.3 Aturan #2), dan batasan proteksi penghapusan penawaran (§2.3 Aturan #1).
+- **Dedicated Interactive Frontend Page**:
+  - Membangun halaman interaktif `SystemArchitecture.tsx` dan `SystemArchitecture.module.css` yang dilengkapi tab navigasi 5 mode, embedded responsive Archify viewer (dukungan zoom, pan, dark/light theme, trace motion, dan buka tab penuh).
+  - Menyediakan kartu penjelasan teknis sub-fase mendalam per diagram mengacu ke kontrak `business-logic.md`.
+  - Mendaftarkan rute terlindungi `/internal/architecture` di `App.tsx` dan menambahkan menu navigasi "Sistem & Arsitektur" pada `Sidebar.tsx`.
+- **Security & Frame Integration**:
+  - Mengonfigurasi header `X-Frame-Options` pada `firebase.json` menjadi `SAMEORIGIN` agar viewer iframe internal dapat dirender secara mulus tanpa kerentanan clickjacking pihak ketiga.
 
 
 
