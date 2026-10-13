@@ -1,0 +1,153 @@
+/* =============================================================================
+   AppShell.module.css — CSS Grid layout shell v3.0 — Premium Ultra Wide
+   Full width. Sidebar overlay on mobile. Sticky header. No max-width constraint.
+   ============================================================================= */
+
+.shell {
+  display:               grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows:    var(--header-height) 1fr;
+  grid-template-areas:
+    "sidebar header"
+    "sidebar main";
+  min-height:            100vh;
+  min-height:            100dvh;
+  background:            var(--surface-dark);
+  width:                 100%;
+}
+
+/* ── Sidebar slot ── */
+.sidebarSlot {
+  grid-area:  sidebar;
+  grid-row:   1 / -1;
+  position:   sticky;
+  top:        0;
+  height:     100vh;
+  height:     100dvh;
+  z-index:    var(--z-sticky);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ── Header slot ── */
+.headerSlot {
+  grid-area: header;
+  position:  sticky;
+  top:       0;
+  z-index:   calc(var(--z-sticky) - 1);
+  width:     100%;
+}
+
+/* ── Main content — FULL WIDTH ── */
+.main {
+  grid-area:  main;
+  padding:    28px 36px;
+  overflow-y: auto;
+  min-height: 0;
+  width:      100%;
+  /* Subtle mesh grid background */
+  background-image:
+    radial-gradient(circle, var(--surface-border-subtle) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── Mobile overlay backdrop ── */
+.backdrop {
+  display:    none;
+  position:   fixed;
+  inset:      0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index:    calc(var(--z-modal) - 1);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: backdropFadeIn 200ms ease forwards;
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* =============================================================================
+   Responsive — Mobile (< 768px)
+   ============================================================================= */
+@media (max-width: 767px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows:    var(--header-height) 1fr;
+    grid-template-areas:
+      "header"
+      "main";
+  }
+
+  .sidebarSlot {
+    position:   fixed;
+    left:       0;
+    top:        0;
+    height:     100vh;
+    height:     100dvh;
+    width:      var(--sidebar-width);
+    transform:  translateX(-100%);
+    transition: transform var(--transition-base);
+    z-index:    var(--z-modal);
+    box-shadow: 8px 0 40px rgba(0, 0, 0, 0.7);
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+  }
+
+  .backdrop {
+    display: block;
+  }
+
+  .main {
+    padding:          16px 14px;
+    background-image: none;
+  }
+}
+
+/* =============================================================================
+   Responsive — Tablet (768px – 1023px)
+   ============================================================================= */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shell {
+    grid-template-columns: 220px 1fr;
+  }
+
+  .main {
+    padding: 20px 22px;
+  }
+}
+
+/* =============================================================================
+   Responsive — Large Desktop (1440px+)
+   ============================================================================= */
+@media (min-width: 1440px) {
+  .main {
+    padding: 32px 44px;
+  }
+}
+
+/* =============================================================================
+   Print Media Overrides
+   ============================================================================= */
+@media print {
+  .sidebarSlot,
+  .headerSlot,
+  .backdrop {
+    display: none !important;
+  }
+
+  .shell {
+    display:    block !important;
+    min-height: 0 !important;
+    background: transparent !important;
+  }
+
+  .main {
+    padding:    0 !important;
+    background: transparent !important;
+    overflow:   visible !important;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default":    "bossquh",
+    "production": "bossquh",
+    "staging":    "bossquh-staging"
+  }
+}

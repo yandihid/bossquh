@@ -1,0 +1,166 @@
+/* =============================================================================
+   QuotationTable.module.css v3.0 — Premium data table
+   Elegant rows. Brand accent on hover. Full-width.
+   ============================================================================= */
+
+.rowNo {
+  font-size:   var(--text-xs);
+  color:       var(--text-secondary);
+  font-weight: var(--fw-medium);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.customerCell {
+  display:        flex;
+  flex-direction: column;
+  gap:            3px;
+}
+
+.customerName {
+  font-size:   var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color:       var(--text-primary);
+  transition:  color var(--transition-fast);
+  letter-spacing: -0.01em;
+}
+
+.customerName:hover {
+  color: var(--stability-blue);
+}
+
+.customerEmail {
+  font-size: var(--text-xs);
+  color:     var(--text-secondary);
+}
+
+.company {
+  font-size:   var(--text-sm);
+  color:       var(--text-secondary);
+  font-weight: var(--fw-medium);
+}
+
+.amount {
+  font-size:   var(--text-sm);
+  font-weight: var(--fw-bold);
+  color:       var(--stability-blue);
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.date {
+  font-size: var(--text-sm);
+  color:     var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ── Action buttons ── */
+.actions {
+  display:     flex;
+  align-items: center;
+  gap:         4px;
+}
+
+.actionBtn {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  width:           32px;
+  height:          32px;
+  border-radius:   var(--radius-md);
+  background:      transparent;
+  color:           var(--text-muted);
+  border:          1px solid transparent;
+  cursor:          pointer;
+  transition:      all var(--transition-fast);
+}
+
+.actionBtn:hover {
+  background:   var(--surface-elevated);
+  color:        var(--text-primary);
+  border-color: var(--surface-border);
+  transform:    scale(1.08);
+}
+
+.actionBtn:focus-visible {
+  outline:    none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ── Search + filter row ── */
+.searchRow {
+  display:     flex;
+  align-items: center;
+  gap:         12px;
+  padding:     14px 28px;
+  border-bottom: 1px solid var(--surface-border);
+  background:  var(--surface-card);
+}
+
+.searchWrap {
+  position:    relative;
+  flex:        1;
+  max-width:   440px;
+}
+
+.searchIcon {
+  position:    absolute;
+  left:        12px;
+  top:         50%;
+  transform:   translateY(-50%);
+  color:       var(--text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width:         100%;
+  height:        38px;
+  padding:       0 14px 0 38px;
+  background:    var(--surface-elevated);
+  border:        1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  color:         var(--text-primary);
+  font-size:     var(--text-sm);
+  font-family:   var(--font-sans);
+  outline:       none;
+  transition:    border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.searchInput::placeholder {
+  color: var(--text-muted);
+}
+
+.searchInput:focus {
+  border-color: var(--stability-blue);
+  box-shadow:   var(--focus-ring);
+  background:   var(--surface-input-focus);
+}
+
+.resultCount {
+  margin-left:  auto;
+  font-size:    var(--text-xs);
+  color:        var(--text-muted);
+  white-space:  nowrap;
+  background:   var(--surface-elevated);
+  padding:      4px 10px;
+  border-radius: var(--radius-full);
+  border:       1px solid var(--surface-border);
+  font-weight:  var(--fw-medium);
+}
+
+/* ── Mobile ── */
+@media (max-width: 767px) {
+  .searchRow {
+    padding: 12px 14px;
+    flex-wrap: wrap;
+  }
+
+  .searchWrap {
+    max-width: none;
+    width: 100%;
+  }
+
+  .resultCount {
+    margin-left: 0;
+  }
+}

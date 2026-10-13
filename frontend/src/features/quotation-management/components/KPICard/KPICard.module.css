@@ -1,0 +1,197 @@
+/* =============================================================================
+   KPICard.module.css v3.0 — Ultra Premium metric card
+   Glassmorphism · Brand accents · Micro-animations
+   ============================================================================= */
+
+.card {
+  display:        flex;
+  flex-direction: column;
+  gap:            10px;
+  padding:        18px 18px 16px;
+  background:     var(--surface-card);
+  border:         1px solid var(--surface-border);
+  border-radius:  var(--radius-xl);
+  box-shadow:     var(--shadow-card);
+  transition:     transform var(--transition-base),
+                  box-shadow var(--transition-base),
+                  border-color var(--transition-base);
+  user-select:    none;
+  position:       relative;
+  overflow:       hidden;
+}
+
+/* Subtle inner texture gradient */
+.card::before {
+  content:    '';
+  position:   absolute;
+  top:        0;
+  left:       0;
+  right:      0;
+  height:     1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.08) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Top accent color stripe */
+.card::after {
+  content:  '';
+  position: absolute;
+  top:      0;
+  left:     12px;
+  right:    12px;
+  height:   2px;
+  background: transparent;
+  border-radius: 0 0 4px 4px;
+  transition: background var(--transition-base), opacity var(--transition-base);
+  opacity: 0;
+}
+
+.card.clickable {
+  cursor: pointer;
+}
+
+.card.clickable:hover {
+  transform:    translateY(-4px);
+  box-shadow:   var(--shadow-elevated);
+  border-color: var(--surface-elevated-2);
+}
+
+.card.clickable:hover::after {
+  opacity: 1;
+}
+
+.card.clickable:focus-visible {
+  outline:    none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Color-specific top accent on hover */
+.card.clickable.colorBlue:hover   { border-color: rgba(255, 0, 34, 0.25); }
+.card.clickable.colorGreen:hover  { border-color: rgba(63, 185, 80, 0.25); }
+.card.clickable.colorAmber:hover  { border-color: rgba(240, 165, 0, 0.25); }
+.card.clickable.colorRed:hover    { border-color: rgba(248, 81, 73, 0.25); }
+.card.clickable.colorGray:hover   { border-color: rgba(110, 110, 142, 0.25); }
+.card.clickable.colorPurple:hover { border-color: rgba(167, 139, 250, 0.25); }
+
+.card.clickable.colorBlue::after    { background: var(--stability-blue); }
+.card.clickable.colorGreen::after   { background: var(--accent-green); }
+.card.clickable.colorAmber::after   { background: var(--accent-amber); }
+.card.clickable.colorRed::after     { background: var(--accent-red); }
+.card.clickable.colorGray::after    { background: var(--accent-gray); }
+.card.clickable.colorPurple::after  { background: var(--accent-purple); }
+
+/* ── Top row: icon + trend ── */
+.topRow {
+  display:         flex;
+  align-items:     flex-start;
+  justify-content: space-between;
+  gap:             8px;
+}
+
+/* ── Icon circle ── */
+.iconWrap {
+  width:           40px;
+  height:          40px;
+  border-radius:   var(--radius-lg);
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  flex-shrink:     0;
+  transition:      transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card.clickable:hover .iconWrap {
+  transform:  scale(1.1) rotate(-3deg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Content ── */
+.content {
+  flex:           1;
+  min-width:      0;
+  display:        flex;
+  flex-direction: column;
+  gap:            2px;
+}
+
+.title {
+  font-size:      var(--text-2xs);
+  font-weight:    var(--fw-bold);
+  color:          var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  white-space:    nowrap;
+  overflow:       hidden;
+  text-overflow:  ellipsis;
+}
+
+.value {
+  font-size:      var(--text-2xl);
+  font-weight:    var(--fw-extrabold);
+  line-height:    1.15;
+  letter-spacing: -0.03em;
+  color:          var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.subtitle {
+  font-size:  var(--text-2xs);
+  color:      var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ── Trend ── */
+.trend {
+  display:       flex;
+  align-items:   center;
+  gap:           4px;
+  font-size:     var(--text-2xs);
+  font-weight:   var(--fw-bold);
+  padding:       3px 7px;
+  border-radius: var(--radius-full);
+  width:         fit-content;
+  flex-shrink:   0;
+}
+
+.trendUp   { color: var(--accent-green);  background: var(--accent-green-dim);  border: 1px solid var(--accent-green-border); }
+.trendDown { color: var(--accent-red);    background: var(--accent-red-dim);    border: 1px solid var(--accent-red-border); }
+
+/* ── Color variants — icon wrap backgrounds ── */
+.colorBlue   { color: var(--stability-blue); }
+.colorGreen  { color: var(--accent-green); }
+.colorAmber  { color: var(--accent-amber); }
+.colorRed    { color: var(--accent-red); }
+.colorGray   { color: var(--accent-gray); }
+.colorPurple { color: var(--accent-purple); }
+
+.bgBlue   { background: rgba(255, 0, 34, 0.10); border: 1px solid rgba(255, 0, 34, 0.15); }
+.bgGreen  { background: rgba(63, 185, 80, 0.10); border: 1px solid rgba(63, 185, 80, 0.15); }
+.bgAmber  { background: rgba(240, 165, 0, 0.10); border: 1px solid rgba(240, 165, 0, 0.15); }
+.bgRed    { background: rgba(248, 81, 73, 0.10); border: 1px solid rgba(248, 81, 73, 0.15); }
+.bgGray   { background: rgba(110, 110, 142, 0.10); border: 1px solid rgba(110, 110, 142, 0.15); }
+.bgPurple { background: rgba(167, 139, 250, 0.10); border: 1px solid rgba(167, 139, 250, 0.15); }
+
+/* ── Mobile Compact ── */
+@media (max-width: 767px) {
+  .card {
+    padding: 14px;
+    gap:     8px;
+  }
+
+  .iconWrap {
+    width:  34px;
+    height: 34px;
+  }
+
+  .value {
+    font-size: var(--text-xl);
+  }
+
+  .title {
+    font-size: var(--text-2xs);
+  }
+}

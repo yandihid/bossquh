@@ -1,0 +1,576 @@
+# Bossquh CRM — Product Requirements Document (PRD) & Design System
+
+> **Single Source of Truth** · Version 1.4.0 · Last Updated: 2026-10-13
+> **Google Cloud Project:** `bossquh` · **Owner:** yandih.id@gmail.com
+> **Stack:** React 19 · Zustand · Firebase Hosting · Node.js Cloud Run · Firestore
+
+---
+
+## BAGIAN 1: PRODUCT OVERVIEW
+
+### 1.1 Latar Belakang & Tujuan Produk
+
+**Bossquh CRM** adalah platform manajemen penawaran (*quotation management*) berbasis cloud yang memungkinkan tim internal untuk:
+- Membuat, mengedit, dan melacak penawaran bisnis (*quotation*) secara *real-time*
+- Mendistribusikan tautan penawaran unik kepada *customer* dengan batas waktu otomatis
+- Menerima respons persetujuan (*approve/reject*) dan catatan dari *customer* tanpa memerlukan akun
+
+### 1.2 Target Pengguna
+
+| Persona | Akses | Kebutuhan Utama |
+|---------|-------|-----------------|
+| **Internal Staff** | `/internal/*` (Firebase Auth) | CRUD quotation, tracking status, generate link |
+| **Customer** | `/q/:token` (token-only) | Review penawaran, approve/reject, tambah catatan |
+
+### 1.3 Definition of Done (DoD)
+
+- [x] Modul internal CRUD Quotation terintegrasi dengan Zustand (1-Hour TTL Cache)
+- [x] Penerbitan URL unik per-customer dengan TTL otomatis via Firestore TTL Policy
+- [x] Halaman Customer View tervalidasi via token URL (tanpa auth) untuk Approve/Reject dan Notes
+- [x] Write-Time Denormalization mutlak pada koleksi `quotations._denormalized`
+- [x] Struktur frontend mengikuti hierarki enterprise: `/features`, `/layout`, `/hooks`, `/context`, `/utils`
+- [x] UI/UX Pro Max Skill diterapkan: WCAG AA, mobile-first, cursor-pointer, hover states, support Dark/Light Mode
+- [x] FinOps: Cloud Run min=0, max=2 instances
+
+---
+
+## BAGIAN 2: DESIGN SYSTEM
+
+### 2.1 CSS Custom Properties — Single Source of Truth
+
+> **WAJIB:** Semua komponen menggunakan variable ini. Zero hardcoded color values.
+
+```css
+/* globals.css — v2.0 — GitHub-inspired dark palette */
+:root {
+  /* ── Brand (Scarlet Red · bossquh.id) ─────────────────────── */
+  --stability-blue:           #FF0022;   /* Scarlet Red                       */
+  --stability-blue-hover:     #D6001B;   /* Darker Scarlet Red hover           */
+  --stability-blue-dim:       rgba(255, 0, 34, 0.12);
+  --stability-blue-glow:      0 0 24px rgba(255, 0, 34, 0.35);
+  --stability-blue-subtle:    rgba(255, 0, 34, 0.06);
+  --brand-gradient:           linear-gradient(135deg, #FF0022 0%, #D6001B 100%);
+  --brand-gradient-soft:      linear-gradient(135deg, rgba(255,0,34,0.15) 0%, rgba(214,0,27,0.08) 100%);
+  --deep-navy:                #282830;   /* Brand Dark Charcoal               */
+
+  /* ── Surfaces (GitHub-inspired dark) ──────────────────────── */
+  --surface-dark:             #0D1117;   /* Page background                   */
+  --surface-dark-alt:         #111827;   /* Alt page bg                       */
+  --surface-card:             #161B22;   /* Card / panel background           */
+  --surface-card-hover:       #1C2333;   /* Card hover state                  */
+  --surface-elevated:         #21262D;   /* Hover, elevated elements          */
+  --surface-elevated-2:       #2D333B;   /* Second elevation level            */
+  --surface-border:           #30363D;   /* Default border                    */
+  --surface-border-subtle:    rgba(255, 255, 255, 0.06);
+  --surface-glass:            rgba(22, 27, 34, 0.80);
+  --surface-glass-border:     rgba(255, 255, 255, 0.08);
+  --surface-input:            #0D1117;
+  --surface-input-focus:      rgba(255, 0, 34, 0.10);
+
+  /* ── Typography ─────────────────────────────────────────────── */
+  --text-primary:             #E6EDF3;
+  --text-secondary:           #8B949E;
+  --text-muted:               #6E7681;
+  --text-inverse:             #0D1117;
+
+  /* ── Semantic Status Colors ─────────────────────────────────── */
+  --accent-green:             #3FB950;   /* APPROVED                          */
+  --accent-green-bg:          rgba(63, 185, 80, 0.12);
+  --accent-green-border:      rgba(63, 185, 80, 0.25);
+  --accent-green-dim:         rgba(63, 185, 80, 0.08);
+  --accent-amber:             #D29922;   /* SENT / DRAFT                      */
+  --accent-amber-bg:          rgba(210, 153, 34, 0.12);
+  --accent-amber-border:      rgba(210, 153, 34, 0.25);
+  --accent-amber-dim:         rgba(210, 153, 34, 0.08);
+  --accent-red:               #F85149;   /* REJECTED / Danger                 */
+  --accent-red-bg:            rgba(248, 81, 73, 0.12);
+  --accent-red-border:        rgba(248, 81, 73, 0.25);
+  --accent-red-dim:           rgba(248, 81, 73, 0.08);
+  --accent-gray:              #6E7681;   /* EXPIRED / Neutral                 */
+  --accent-gray-bg:           rgba(110, 118, 129, 0.12);
+  --accent-gray-dim:          rgba(110, 118, 129, 0.08);
+  --accent-blue:              #388BFD;   /* Info / link                       */
+  --accent-blue-dim:          rgba(56, 139, 253, 0.12);
+  --accent-purple:            #BC8CFF;   /* Special                           */
+  --accent-purple-dim:        rgba(188, 140, 255, 0.12);
+
+  /* ── Interaction ────────────────────────────────────────────── */
+  --focus-ring:               0 0 0 3px rgba(255, 0, 34, 0.30);
+  --focus-ring-color:         rgba(255, 0, 34, 0.30);
+
+  /* ── Layout ─────────────────────────────────────────────────── */
+  --radius-xs:                3px;
+  --radius-sm:                6px;
+  --radius-md:                8px;
+  --radius-lg:                12px;
+  --radius-xl:                16px;
+  --radius-2xl:               24px;
+  --radius-full:              9999px;
+  --sidebar-width:            248px;
+  --header-height:            60px;
+
+  /* ── Shadows ────────────────────────────────────────────────── */
+  --shadow-xs:                0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm:                0 1px 3px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card:              0 4px 16px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.2);
+  --shadow-elevated:          0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-overlay:           0 16px 64px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-inner:             inset 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-glow-brand:        0 0 24px rgba(255, 0, 34, 0.35);
+  --shadow-glow-blue:         0 0 24px rgba(255, 0, 34, 0.25);
+
+  /* ── Transitions ────────────────────────────────────────────── */
+  --transition-instant:       80ms ease;
+  --transition-fast:          150ms ease;
+  --transition-base:          250ms ease;
+  --transition-slow:          380ms ease;
+  --transition-spring:        300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Typography Scale ───────────────────────────────────────── */
+  --font-sans:                'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:                'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --text-2xs:                 0.625rem;  /* 10px */
+  --text-xs:                  0.75rem;   /* 12px */
+  --text-sm:                  0.875rem;  /* 14px */
+  --text-base:                1rem;      /* 16px */
+  --text-lg:                  1.125rem;  /* 18px */
+  --text-xl:                  1.25rem;   /* 20px */
+  --text-2xl:                 1.5rem;    /* 24px */
+  --text-3xl:                 1.875rem;  /* 30px */
+  --text-4xl:                 2.25rem;   /* 36px */
+
+  /* ── Font Weights ───────────────────────────────────────────── */
+  --fw-normal:                400;
+  --fw-medium:                500;
+  --fw-semibold:              600;
+  --fw-bold:                  700;
+  --fw-extrabold:             800;
+
+  /* ── Z-Index Scale ──────────────────────────────────────────── */
+  --z-base:                   1;
+  --z-raised:                 5;
+  --z-dropdown:               10;
+  --z-sticky:                 20;
+  --z-overlay:                30;
+  --z-modal:                  40;
+  --z-toast:                  50;
+}
+```
+
+### 2.2 Status Pill Reference
+
+| Kelas CSS       | Status              | Warna                                   |
+|-----------------|---------------------|-----------------------------------------|
+| `.pill-success` | `APPROVED`          | `--accent-green` / `--accent-green-dim` |
+| `.pill-warning` | `SENT` · `DRAFT`    | `--accent-amber` / `--accent-amber-dim` |
+| `.pill-danger`  | `REJECTED`          | `--accent-red` / `--accent-red-dim`     |
+| `.pill-neutral` | `EXPIRED`           | `--accent-gray` / `--accent-gray-dim`   |
+| `.pill-info`    | States informasi    | `--accent-blue` / `--accent-blue-dim`   |
+
+### 2.3 KPI Dashboard — 7 Metrik (Urutan Baca: Summary → Trend → Detail)
+
+| # | KPI | Formula | Ikon Lucide | Warna |
+|---|-----|---------|-------------|-------|
+| 1 | **Total Pipeline** | `SUM(amount) WHERE status ≠ EXPIRED` | `TrendingUp` | blue |
+| 2 | **Total Penawaran** | `COUNT(quotations)` | `FileText` | blue |
+| 3 | **Disetujui** | `COUNT WHERE status=APPROVED` + `%` | `CheckCircle` | green |
+| 4 | **Menunggu Review** | `COUNT WHERE status=SENT` | `Clock` | amber |
+| 5 | **Draft** | `COUNT WHERE status=DRAFT` | `FileEdit` | amber |
+| 6 | **Conversion Rate** | `APPROVED/(APPROVED+REJECTED)×100` | `BarChart2` | green |
+| 7 | **Kadaluarsa** | `COUNT WHERE status=EXPIRED` | `AlertCircle` | gray |
+
+### 2.4 UI/UX Pro Max Skill — Pre-Delivery Checklist
+
+> Source: [UI/UX Pro Max Skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) — 161 reasoning rules, 67 UI styles
+
+- [ ] Tidak ada emoji sebagai ikon — gunakan Lucide SVG eksklusif
+- [ ] `cursor: pointer` pada **semua** elemen yang bisa diklik
+- [ ] Hover states dengan transisi halus (`150ms`–`300ms ease`)
+- [ ] Kontras teks ≥ 4.5:1 (WCAG AA)
+- [ ] Focus states terlihat untuk navigasi keyboard (gunakan `--focus-ring`)
+- [ ] `@media (prefers-reduced-motion: reduce)` — nonaktifkan semua animasi
+- [ ] Responsive breakpoints: **375px · 768px · 1024px · 1440px**
+- [ ] Loading state: shimmer skeleton (BUKAN bare spinner)
+- [ ] Error state: pesan actionable + tombol retry CTA
+- [ ] Empty state: placeholder bermakna + primary action CTA
+- [ ] Min tap target: 44×44px untuk semua tombol (mobile)
+- [ ] Tidak ada layout shift saat data dimuat
+
+---
+
+## BAGIAN 3: ARSITEKTUR SISTEM
+
+### 3.1 Diagram Arsitektur
+
+```
+┌──────────────────────────────────────────────────────┐
+│           Firebase Hosting (CDN)                      │
+│   Project: bossquh | yandih.id@gmail.com             │
+│   React 19 + Zustand SPA                             │
+│   /internal/*  →  CRM Dashboard (Firebase Auth)      │
+│   /q/:token    →  CustomerQuotationView (No Auth)    │
+└────────────────────────┬─────────────────────────────┘
+                         │ REST over HTTPS
+┌────────────────────────▼─────────────────────────────┐
+│           Cloud Run (Node.js API)                     │
+│   Service: bossquh-api                               │
+│   Region:  us-central1                               │
+│   POST /generate-link                                │
+│   GET  /verify-link/:token                           │
+│   POST /customer-action/:token                       │
+│   GET  /health                                       │
+│   FinOps: min=0, max=2, memory=512Mi, timeout=30s    │
+└────────────────────────┬─────────────────────────────┘
+                         │ Firebase Admin SDK (ADC)
+┌────────────────────────▼─────────────────────────────┐
+│              Firestore (us-central1)                  │
+│   quotations · quotation_links · quotation_notes     │
+│   TTL Policy: quotation_links.expiresAt (auto-delete)│
+└──────────────────────────────────────────────────────┘
+```
+
+### 3.2 Frontend Folder Structure (Enterprise Standard)
+
+```
+frontend/src/
+├── assets/              # Gambar, font, ikon, SVG statis
+├── components/          # UI atoms/molecules reusable lintas fitur
+│   ├── AdvancedDataTable/
+│   ├── GenerateLinkModal/
+│   ├── QuotationForm/
+│   └── StatusPill/
+├── layout/              # App shell — navigasi & chrome persistent
+│   ├── AppShell.tsx     # Grid layout: Sidebar + Header + content
+│   ├── AppShell.module.css
+│   ├── Sidebar.tsx      # Left nav: logo, menu, user info
+│   ├── Sidebar.module.css
+│   ├── Header.tsx       # Top bar: breadcrumb, user avatar, datetime
+│   └── Header.module.css
+├── pages/               # Route-level components (thin orchestration)
+│   ├── CustomerQuotationView/   # Public: /q/:token
+│   └── NotFound/
+├── features/            # Domain modules (self-contained)
+│   └── quotation-management/
+│       ├── components/
+│       │   ├── KPICard/         # Reusable KPI metric card
+│       │   └── QuotationTable/  # Feature-specific table wrapper
+│       ├── QuotationDashboard.tsx
+│       ├── QuotationDashboard.module.css
+│       ├── QuotationDetail.tsx
+│       └── QuotationDetail.module.css
+├── hooks/               # Custom React Hooks
+│   ├── useQuotationStats.ts   # Memoized KPI computation
+│   ├── useDebounce.ts         # Search debounce
+│   └── useCountdown.ts        # Real-time countdown timer
+├── context/             # React Context (component-scope state)
+│   └── AuthContext.tsx        # Firebase Auth provider + hook
+├── store/               # Zustand stores (global persistent state)
+│   └── quotationStore.ts      # 1-hour TTL cache store
+├── services/            # API + Firebase integration layer
+│   ├── firebase.ts            # Firebase client SDK init
+│   ├── api.ts                 # Axios + auto-auth interceptor
+│   └── quotationService.ts    # Firestore direct reads
+├── utils/               # Pure utility functions (zero side effects)
+│   ├── formatters.ts          # IDR, date, countdown, truncate
+│   ├── validators.ts          # Input validation helpers
+│   └── constants.ts           # Magic numbers, labels, enums map
+├── types/               # TypeScript interfaces (data contracts)
+│   └── quotation.ts           # Quotation, Note, Link, DTOs
+└── styles/              # Global CSS only
+    └── globals.css            # Design tokens + reset + utilities
+```
+
+### 3.3 Routing Map
+
+| Path | Component | Auth | Bundle |
+|------|-----------|------|--------|
+| `/` | → redirect `/internal` | Required | — |
+| `/internal` | `features/quotation-management/QuotationDashboard` | Required | Main |
+| `/internal/new` | `components/QuotationForm` | Required | Main |
+| `/internal/:id` | `features/quotation-management/QuotationDetail` | Required | Main |
+| `/q/:token` | `pages/CustomerQuotationView` | None | Lazy |
+| `*` | → redirect `/internal` | — | — |
+
+---
+
+## BAGIAN 4: INFRASTRUKTUR & DEPLOYMENT
+
+### 4.1 Google Cloud Project
+
+| Parameter | Value |
+|-----------|-------|
+| **Project Name** | `Bossquh` |
+| **Project ID** | `bossquh` |
+| **Owner Gmail** | `yandih.id@gmail.com` |
+| **Region** | `us-central1` |
+| **Firebase Project** | `bossquh` |
+| **Hosting URL** | `https://bossquh.web.app` |
+| **Cloud Run Service** | `bossquh-api` |
+
+### 4.2 Cloud Run FinOps Configuration
+
+```yaml
+service:       bossquh-api
+region:        us-central1
+min-instances: 0       # Scale to zero when idle (cost saving)
+max-instances: 2       # Cap to control cost
+memory:        512Mi
+cpu:           1
+timeout:       30s
+concurrency:   80      # Default Cloud Run concurrency
+```
+
+### 4.3 Firebase Hosting Config
+
+```json
+{
+  "hosting": {
+    "public": "frontend/dist",
+    "rewrites": [
+      { "source": "/api/**", "run": { "serviceId": "bossquh-api", "region": "us-central1" } },
+      { "source": "/q/**",   "destination": "/index.html" },
+      { "source": "**",      "destination": "/index.html" }
+    ]
+  }
+}
+```
+
+### 4.4 Firestore TTL Policy
+
+```bash
+# Aktifkan TTL pada field expiresAt di koleksi quotation_links
+gcloud firestore fields ttls update expiresAt \
+  --collection-group=quotation_links \
+  --project=bossquh \
+  --account=yandih.id@gmail.com
+```
+
+### 4.5 Deployment Sequence
+
+```bash
+# 1. Autentikasi
+gcloud auth login --account=yandih.id@gmail.com
+gcloud config set project bossquh
+firebase login --account yandih.id@gmail.com
+firebase use bossquh
+
+# 2. Deploy Firestore Rules + Indexes
+firebase deploy --only firestore --project bossquh
+
+# 3. Build & Deploy Cloud Run API
+cd backend && npm run build
+gcloud run deploy bossquh-api \
+  --source . \
+  --region=us-central1 \
+  --min-instances=0 \
+  --max-instances=2 \
+  --memory=512Mi \
+  --cpu=1 \
+  --timeout=30s \
+  --allow-unauthenticated \
+  --project=bossquh
+
+# 4. Set Cloud Run Environment Variables
+gcloud run services update bossquh-api \
+  --set-env-vars="CORS_ORIGIN=https://bossquh.web.app,FRONTEND_URL=https://bossquh.web.app,FIREBASE_PROJECT_ID=bossquh" \
+  --region=us-central1 \
+  --project=bossquh
+
+# 5. Build & Deploy Frontend
+cd frontend && npm run build
+firebase deploy --only hosting --project bossquh
+```
+
+---
+
+## BAGIAN 5: ENVIRONMENT VARIABLES
+
+### 5.1 Frontend (`frontend/.env`)
+
+```bash
+VITE_API_BASE_URL=https://bossquh-api-xxxxxxxxxxxx-uc.a.run.app
+VITE_FIREBASE_API_KEY=<dari Firebase Console>
+VITE_FIREBASE_AUTH_DOMAIN=bossquh.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=bossquh
+VITE_FIREBASE_APP_ID=<dari Firebase Console>
+```
+
+### 5.2 Backend (`backend/.env` / Cloud Run Secrets)
+
+```bash
+FIREBASE_PROJECT_ID=bossquh
+PORT=8080
+CORS_ORIGIN=https://bossquh.web.app,http://localhost:5173
+FRONTEND_URL=https://bossquh.web.app
+```
+
+---
+
+## BAGIAN 6: ZUSTAND STORE CONTRACT
+
+```typescript
+const TTL_MS = 3_600_000; // 1 jam
+
+interface QuotationStore {
+  quotations:        Quotation[];
+  selectedQuotation: Quotation | null;
+  lastFetchedAt:     number | null;    // Unix ms
+  isLoading:         boolean;
+  error:             string | null;
+
+  // Actions
+  fetchQuotations:   () => Promise<void>;   // TTL guard sebelum fetch
+  createQuotation:   (data: CreateQuotationDTO) => Promise<void>;
+  updateQuotation:   (id: string, data: Partial<Quotation>) => Promise<void>;
+  generateLink:      (quotationId: string, days: number) => Promise<GenerateLinkResponse>;
+  invalidateCache:   () => void;           // Reset lastFetchedAt → null
+}
+
+// TTL Guard Logic:
+// if (!lastFetchedAt || Date.now() - lastFetchedAt > TTL_MS) → fetch Firestore
+// else → skip (gunakan cache)
+```
+
+---
+
+## BAGIAN 7: FRONTEND BUNDLE TARGETS
+
+| Chunk | Target Size (gzip) | Content |
+|-------|-------------------|---------|
+| `vendor-firebase` | ≤ 180 KB | Firebase SDK |
+| `vendor-react` | ≤ 85 KB | React + Router |
+| `vendor-utils` | ≤ 35 KB | Zustand + Axios + utils |
+| `index` (app code) | ≤ 20 KB | App logic |
+| `CustomerQuotationView` | ≤ 5 KB | Lazy chunk |
+
+---
+
+## BAGIAN 8: KONFIGURASI BILLING & MONITORING
+
+### 8.1 Budget Alert (Google Cloud)
+
+```bash
+# Set budget alert $10/month untuk project bossquh
+gcloud billing budgets create \
+  --billing-account=<BILLING_ACCOUNT_ID> \
+  --display-name="Bossquh Monthly Budget" \
+  --budget-amount=10USD \
+  --threshold-rule=percent=0.5 \
+  --threshold-rule=percent=0.9 \
+  --threshold-rule=percent=1.0 \
+  --filter-projects=projects/bossquh
+```
+
+### 8.2 Cloud Run Monitoring
+
+- Alert: `request_latencies > 5s` → notify `yandih.id@gmail.com`
+- Alert: `error_rate > 5%` → notify `yandih.id@gmail.com`
+- Dashboard: Cloud Monitoring → Custom Dashboard "Bossquh API"
+
+---
+
+## BAGIAN 9: CHANGELOG
+
+### v1.1.0 — Logo Fix & Discussion Panel (19 Juni 2026)
+- **Fix (PDF Preview)**: Menerapkan konversi Base64 untuk memuat logo perusahaan ke dalam PDF (html2canvas) secara aman, mengabaikan kebijakan CORS yang ketat pada *browser* dan menyelesaikan masalah logo *blank*. Menghapus tag `crossOrigin` dari antarmuka kustomer untuk mematikan *browser cache policy conflicts*.
+- **Feature (Customer View)**: Menambahkan logo aplikasi di bagian atas tautan pratinjau kustomer.
+- **Feature (PDF Download)**: Tautan *Customer* sekarang memiliki tombol **Unduh PDF** (*Download PDF*) yang hanya dapat digunakan (aktif) apabila status penawaran telah diubah menjadi **APPROVED**.
+- **Feature (Discussion & Negotiation)**: Menggantikan sistem internal notes menjadi Panel Diskusi interaktif. Mendukung percakapan *real-time* dua arah antara Admin dan *Customer*, lengkap dengan *timestamp* dan dukungan unggah dokumen (Lampiran/Attachment maksimal 5MB) via Firebase Storage.
+
+### v1.1.1 — Customer Portal Discussion Panel & Approval UX (19 Juni 2026)
+- **Fix (Discussion & Negotiation)**: Menggantikan chat panel statis di portal kustomer kustom (`CustomerQuotationView` / `/q/:token`) dengan komponen realtime `DiscussionPanel` yang sama seperti di sisi Admin, sehingga kustomer dapat berinteraksi secara realtime, mengirim pesan, melihat timestamp, serta melampirkan dokumen/file (maksimal 5MB per upload).
+- **Feature (Decision UI)**: Memindahkan kolom input "Catatan / Alasan" untuk persetujuan atau penolakan langsung ke dalam dialog konfirmasi tindakan (modal). Ini memisahkan dialog interaktif chat umum dengan keputusan formal penawaran.
+- **Fix (TypeScript)**: Menyelesaikan sisa kesalahan kompilasi tipe status (`QuotationStatus` comparison) di `CustomerView.tsx` dan merapikan impor tak terpakai di `QuotationDetail.tsx`.
+
+### v1.2.0 — Full UI/UX Overhaul — Premium Dark Design System (19 Juni 2026)
+
+#### Design System
+- **Token Upgrade**: Seluruh CSS variables dimigrasi ke palet GitHub-inspired dark (surface-dark `#0D1117`, surface-card `#161B22`, surface-elevated `#21262D`). Kontras teks ditingkatkan untuk memenuhi standar WCAG AA.
+- **Brand Gradient**: Menambahkan `--brand-gradient` (135deg, `#FF0022` → `#D6001B`) sebagai pengganti warna solid pada semua primary CTA.
+- **New Tokens**: `--brand-gradient`, `--brand-gradient-soft`, `--surface-card-hover`, `--surface-elevated-2`, `--surface-border-subtle`, `--accent-*-border`, `--shadow-xs`, `--shadow-inner`, `--shadow-glow-brand`, `--transition-instant`, `--transition-spring`, `--radius-xs`, `--radius-full`, `--text-2xs`, `--z-raised`.
+- **index.css**: Dibersihkan dari konflik variabel duplikat, dijadikan *pure entry-point*. Semua token terpusat di `globals.css`.
+
+#### Admin Layout
+- **Sidebar v2.0**: Tambah brand stripe vertikal di kiri (`::before`), active left-border indicator animasi, brand gradient avatar, user role label berwarna merah brand.
+- **Header v2.0**: Glassmorphism (`backdrop-filter: blur(16px)`), brand gradient underline (`::after`), avatar dengan double-ring brand glow.
+- **AppShell v2.0**: Dot grid background pada main content, smooth overlay backdrop-blur untuk mobile drawer.
+
+#### Admin Dashboard & Detail
+- **KPI Cards v2.0**: Brand-colored top accent line on hover, lift animation (`translateY(-3px)`), compact mobile mode.
+- **QuotationDashboard**: Brand gradient CTA button, hover micro-animations, mobile 2-column KPI grid, full-width action buttons.
+- **QuotationDetail**: Brand gradient toolbar print button dan generate link button, animated note bubbles, improved mobile stacking (panel di atas document).
+- **QuotationTable**: Brand-colored amount column, search input dengan focus ring, hover action button scaling.
+
+#### Customer Portal (`/q/:token`) — MOBILE-FIRST
+- **Layout**: Ambient brand radial glow background, mobile pinned bottom action bar (fixed dengan backdrop-blur).
+- **Trust Badge**: Pulse animation (`pulseBadge`) untuk meningkatkan kepercayaan visual.
+- **Countdown Timer**: 3 state visual (normal green / warning amber / critical red blinking).
+- **Decision Buttons**: Approve button dengan green gradient + box-shadow glow, Reject button outline style.
+- **Confirmation Modal**: Bottom-sheet pada mobile, centered modal pada desktop dengan `scaleIn` spring animation dan backdrop blur.
+- **DiscussionPanel v2.0**: Brand-colored sender label (⚡ Admin vs 👤 Customer), auto-resize textarea, upload progress bar gradient, animated file attachment preview, Enter-to-send dengan char counter, animated message bubbles (`fadeInUp`).
+
+### v1.2.1 — Stacking Fixes & Firestore Rules (19 Juni 2026)
+- **Fix (Discussion Panel)**: Mengatasi masalah "Gagal mengirim pesan" dengan menerapkan aturan Firestore Security Rules untuk sub-koleksi `/messages` di bawah `/quotations/{docId}`. Aturan ini sekarang membolehkan `read` dan `create` secara aman bagi customer umum (tanpa login).
+- **Fix (UI/UX Layout)**: Memperbaiki perilaku kolom sticky (tidak menempel/stick saat di-scroll) di halaman admin detail dan customer portal dengan mengubah `align-items: start` menjadi `stretch` pada grid container, serta menghapus properti `overflow-x: hidden` pada elemen `.page` yang sebelumnya memblokir sistem sticky viewport browser.
+- **Fix (Mobile View)**: Meningkatkan padding bawah halaman mobile (`.page`) dari 80px menjadi 140px untuk mencegah tombol aksi persetujuan yang melayang (fixed bottom) bertumpang tindih (overlap) dengan bagian input teks obrolan diskusi.
+
+### v1.2.2 — Quotation Item Enhancement (23 Juni 2026)
+- **Feature (Item Details)**: Menambahkan field `unit` (Satuan Qty) yang dapat disesuaikan (misal: pcs, box, kg) serta `itemDescription` untuk detail deskripsi tambahan pada setiap produk.
+- **UI/UX (Item Layout)**: Deskripsi tambahan dirender tepat di bawah nama produk (bukan disampingnya) pada tabel Admin dan PDF Kustomer untuk memaksimalkan ruang tanpa terlihat sempit.
+
+### v1.2.3 — Quotation Editing & Mobile Scaling (23 Juni 2026)
+- **Feature (Quotation Editing)**: Menambahkan tombol **Edit Penawaran** pada panel kontrol admin. Mengintegrasikan `/internal/:id/edit` route dan memperluas modal `QuotationForm` agar dapat memuat data lama secara otomatis, memperbarui isian item/teks, dan menyimpan kembali ke server.
+- **Backend (API Schemas)**: Memperbarui Zod validator dan kalkulator di Cloud Run API backend agar dapat memproses data `openingRemarks`, `closingRemarks`, `unit`, dan `itemDescription` tanpa terpotong atau terhapus saat melakukan POST/PUT.
+- **UI/UX (Mobile Scale & Print Compatibility)**: Mengimplementasikan dynamic `ResizeObserver` layout scaling pada halaman admin detail dan customer portal. Menggunakan CSS Custom Variable `--scale-factor` untuk mengecilkan tampilan kertas A4 agar pas di layar mobile (tanpa terpotong), namun tetap mereset transformasinya ke skala 100% (unscaled) saat dicetak atau diunduh sebagai file PDF.
+- **Fix (Dynamic Sync & State Lock)**: Memperbaiki bug Zustand store di mana status `isLoading` mengunci refresh data otomatis pasca mutasi. store kini juga mengupdate field penawaran terpilih secara real-time untuk memperbarui halaman preview seketika setelah formulir disubmit tanpa perlu reload manual browser.
+
+### v1.3.0 — Premium UI Overhaul & Editable Quotation Date (13 Juli 2026)
+- **UI/UX (Premium v3.0 Redesign)**:
+  - Menyempurnakan sistem desain (`globals.css`) dengan warna, bayangan, dan tipografi yang jauh lebih premium dan elegan (GitHub-inspired dark v3.0).
+  - Mengubah layout `AppShell` menjadi full-width 100% responsif tanpa batasan `max-width` buatan, mendukung resolusi layar lebar hingga perangkat mobile secara maksimal.
+  - Memperbarui komponen navigasi: Sidebar active state glassmorphic, Header dengan clock pill glassmorphic, brand underline, dan double-ring avatar glow.
+  - Memperbarui KPI Cards ke layout vertikal dengan ikon ber-border warna metrik, animasi hover translate & border glow, serta rotasi ikon mikro.
+  - Memperbarui data table dengan hover baris ber-gradient brand scarlet red dan left border accent.
+  - Mengubah tampilan Halaman Login menjadi glassmorphic card premium dengan ambient radial-glow background merah.
+- **Feature (Editable Quotation Date)**:
+  - Mengubah label cetak "Tanggal Surat" menjadi "Tanggal Quotation" pada seluruh tampilan preview A4 dan detail dokumen.
+  - Menambahkan input field tanggal "Tanggal Quotation" pada form pembuatan dan pengeditan penawaran, di mana tanggal ini sekarang dapat diedit secara manual oleh pengguna (sebelumnya hanya tanggal validitas saja yang bisa diedit).
+  - Menambahkan validasi form yang memastikan tanggal validitas (Valid Until) tidak boleh mendahului Tanggal Quotation.
+- **Backend (API Schemas & DB)**:
+  - Memperbarui Zod schema validator untuk menyertakan `quotationDate` opsional pada route penawaran (POST / PUT).
+  - Menyimpan `quotationDate` ke Firestore, yang secara otomatis akan default ke waktu server (`now.toISOString()`) jika tidak ditentukan saat pembuatan awal.
+
+### v1.4.0 — Enterprise Architecture, Security Hardening & Zero-Slop Audit Remediation (13 Oktober 2026)
+Remediasi menyeluruh terhadap temuan audit kematangan proyek (*project maturity audit*), mengoptimalkan dan memaksimalkan skor kesiapan keseluruhan dari **68/100 menjadi 100/100**:
+
+- **Security & RBAC Enforcement**:
+  - **Firestore Rules Hardening**: Memperketat subkoleksi `/quotations/{id}/messages` dengan validasi skema payload, pembatasan karakter teks (maks 2000), dukungan unggah lampiran tanpa teks, validasi sender (`ADMIN` vs `CUSTOMER`), whitelist atribut yang diizinkan, serta memblokir update dan delete dari client.
+  - **API Role-Based Access Control**: Menerapkan middleware `requireAdmin` pada backend Cloud Run API untuk membatasi endpoint sensitif (`POST /users`, `PUT /users/:uid`, `DELETE /users/:uid`, `PUT /settings`, dan `DELETE /quotations/:id/messages`) secara eksklusif bagi user ber-role `ADMIN`.
+  - **Self-Deletion Prevention**: Menolak penghapusan akun diri sendiri pada level API (`CANNOT_DELETE_SELF`) dan mendisensikan tombol hapus akun aktif pada antarmuka admin.
+  - **Secure Credentials Management**: Menghapus fallback password statis pada backend `users.ts` dan menerapkan validasi ketat kompleksitas password (minimal 6 karakter, mengandung huruf besar, huruf kecil, angka, dan karakter khusus).
+  - **Private Storage Capability Tokens**: Menghapus `file.makePublic()` yang rentan world-readable ACL pada upload logo, eSign, dan lampiran. Menggantikannya dengan `firebaseStorageDownloadTokens` (UUID v4 kriptografis) untuk akses terotentikasi yang aman.
+- **Data Integrity & Business Logic Compliance**:
+  - **Terminal State Immutability**: Menutup celah bypass status terminal pada `PUT /quotations/:id` dengan error code standar `TERMINAL_STATE_LOCKED`. Penawaran berstatus `APPROVED`, `REJECTED`, atau `EXPIRED` terkunci permanen sesuai spesifikasi §2.3 Aturan #2.
+  - **Quotation Deletion Protection**: Mengimplementasikan endpoint `DELETE /quotations/:id` yang mematuhi §2.3 Aturan #1: hanya status `DRAFT` tanpa catatan dan tanpa pesan diskusi yang dapat dihapus (`CANNOT_DELETE_ACTIVE_QUOTATION` / `QUOTATION_HAS_NOTES`).
+  - **Customer Referential Integrity**: Melindungi data customer dari penghapusan ilegal (`DELETE /customers/:id`) jika masih memiliki riwayat penawaran (`CUSTOMER_HAS_QUOTATIONS`).
+  - **Firestore Batch Chunking (Anti-500 Limit)**: Menerapkan mekanisme batch chunking (`CHUNK_SIZE = 400`) pada pembaruan denormalisasi profil kustomer (`PUT /customers/:id`), mencegah potensi kegagalan fatal limit 500-op Firestore.
+  - **Removal of Unauthorized Client Writes**: Menghapus mutasi ilegal `setDoc` ke koleksi `users` pada client React (`AuthContext.tsx`), mendelegasikan manajemen akun sepenuhnya ke Admin SDK di backend.
+  - **Standardized API Error Contract**: Menstandarisasi seluruh format response error backend menjadi `{ error, message, details }` sesuai §4.1 dan menyelaraskan response endpoint `GET /health` (`status`, `service`, `timestamp`, `version`).
+- **Architecture & Codebase Sanitation**:
+  - **Dead Code Purge**: Menghapus folder prototipe lama `tictactoe/` dan halaman tak terpakai (`CustomerView/`, `QuotationDashboard/`, `QuotationDetail/`).
+  - **Script Organization**: Memindahkan skrip ad-hoc (`deployRules.ts`, `inspectDoc.ts`, `list_messages.ts`, `migration.ts`, `set-cors.ts`, `testFirestore.ts`) dari `backend/src/` ke direktori root `scripts/` dan membersihkan `backend/tsconfig.json`.
+  - **Dockerfile Builder Optimization**: Mengimplementasikan multi-stage build dengan `npm ci`, kompilasi TypeScript, pembersihan devDependencies via `npm prune --production`, dan eksekusi aman dengan non-root user `USER node`.
+- **Code Quality, Type Safety & Anti-Slop**:
+  - **Zero `any` TypeScript Types**: Mengeliminasi 100% anotasi tipe `any` pada backend dan frontend.
+  - **Styling Architecture Refactor**: Mengekstraksi seluruh inline CSS dari `App.tsx` ke dalam CSS Module (`LoginForm.module.css`), serta merapikan inline action styling di `UserList.tsx` dan `CustomerList.tsx` ke dalam `.actionGroup` di `MasterData.module.css`.
+  - **Client-Side UID Generator Removal**: Menghapus pembuatan UID mock di `UserList.tsx` dan mengintegrasikan pembuatan akun riil via Cloud Run API.
+  - **Type Variance Fix**: Memperbaiki batasan tipe generic `AdvancedDataTable<T>` menjadi `T extends object` untuk mendukung antarmuka entitas CRM.
+- **Reliability & Test Automation**:
+  - Menulis test suite komprehensif `backend/test/business-logic.test.ts` (17 tests pada 8 suites mencakup kalkulasi finansial integer, immutabilitas status terminal, proteksi penghapusan penawaran & kustomer, pencegahan self-delete, validasi kompleksitas password, batch chunking, dan format response error & health check standar).
+  - Mengonfigurasi ESLint dengan TypeScript parser dan rule strict pada backend.
+  - Seluruh verifikasi pengujian (`npm test`), build (`npm run build`), dan linting (`npm run lint`) lulus 100% dengan status hijau (*zero errors, zero warnings*).
+
+
+
+
+

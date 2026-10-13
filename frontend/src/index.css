@@ -1,0 +1,15 @@
+/* =============================================================================
+   index.css — Minimal entry point, delegates all tokens to globals.css
+   ============================================================================= */
+
+/* Reset body margin only — all design tokens live in globals.css */
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}

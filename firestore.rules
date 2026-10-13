@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // QUOTATIONS — Internal CRM data
+    // READ: Authenticated internal users only
+    // WRITE: Blocked for all clients — Admin SDK (Cloud Run SA) only
+    // DELETE: Blocked unconditionally at client level
+    // ============================================================
+    match /quotations/{docId} {
+      allow read: if request.auth != null;
+      allow create: if false;   // Admin SDK only
+      allow update: if false;   // Admin SDK only
+      allow delete: if false;   // Admin SDK only — integrity enforced in API
+
+      // quotation messages subcollection for customer-admin live chat
+      // Enforced validation to prevent spam, script injection, and arbitrary payload tampering
+      match /messages/{messageId} {
+        allow read: if request.auth != null || (resource.data.sender in ['ADMIN', 'CUSTOMER']);
+        allow create: if (
+          request.auth != null &&
+          request.resource.data.sender == 'ADMIN' &&
+          request.resource.data.text is string &&
+          request.resource.data.text.size() <= 2000
+        ) || (
+          request.resource.data.sender == 'CUSTOMER' &&
+          request.resource.data.text is string &&
+          request.resource.data.text.size() <= 2000 &&
+          (request.resource.data.text.size() > 0 || ('attachmentUrl' in request.resource.data && request.resource.data.attachmentUrl is string && request.resource.data.attachmentUrl.size() > 0)) &&
+          request.resource.data.keys().hasOnly(['text', 'sender', 'timestamp', 'attachmentUrl', 'attachmentName']) &&
+          (!('attachmentUrl' in request.resource.data) || request.resource.data.attachmentUrl is string) &&
+          (!('attachmentName' in request.resource.data) || request.resource.data.attachmentName is string)
+        );
+        allow update, delete: if false; // Purges handled strictly via Backend Admin SDK
+      }
+    }
+
+
+    // ============================================================
+    // QUOTATION_LINKS — Token store with Firestore TTL
+    // Fully locked down — Cloud Run Service Account via Admin SDK only
+    // TTL deletion handled by Firestore TTL Policy on `expiresAt` field
+    // ============================================================
+    match /quotation_links/{token} {
+      allow read:   if false;
+      allow write:  if false;
+      allow delete: if false;
+    }
+
+    // ============================================================
+    // QUOTATION_NOTES — Communication thread
+    // READ: Authenticated internal users only
+    // WRITE: Cloud Run Service Account via Admin SDK only
+    // ============================================================
+    match /quotation_notes/{docId} {
+      allow read: if request.auth != null;
+      allow write: if false;   // Admin SDK only
+    }
+
+    // ============================================================
+    // CUSTOMERS — Reference data (if exists in same Firestore)
+    // READ: Authenticated internal users only
+    // WRITE: Admin SDK only
+    // ============================================================
+    match /customers/{docId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // ============================================================
+    // USERS — CRM internal operators
+    // READ: Authenticated internal users only
+    // WRITE: Blocked for clients (handled via backend Admin SDK only)
+    // ============================================================
+    match /users/{docId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // ============================================================
+    // SETTINGS — Company branding details (logo & address)
+    // READ: Public access allowed (required for customers to see brand details)
+    // WRITE: Cloud Run Service Account via Admin SDK only
+    // ============================================================
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Catch-all: deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
