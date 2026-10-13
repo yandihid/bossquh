@@ -23,6 +23,7 @@ const CustomerQuotationView = lazy(() => import('./pages/CustomerQuotationView/C
 const CustomerList = lazy(() => import('./features/master-data/CustomerList'));
 const UserList     = lazy(() => import('./features/master-data/UserList'));
 const Settings     = lazy(() => import('./features/settings/Settings'));
+const SystemArchitecture = lazy(() => import('./features/system-architecture/SystemArchitecture'));
 
 import loginStyles from './LoginForm.module.css';
 
@@ -194,6 +195,16 @@ function InnerApp() {
               <RequireAuth>
                 <AppShell>
                   <Settings />
+                </AppShell>
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/internal/architecture"
+            element={
+              <RequireAuth>
+                <AppShell>
+                  <SystemArchitecture />
                 </AppShell>
               </RequireAuth>
             }

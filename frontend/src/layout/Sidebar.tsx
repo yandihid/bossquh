@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Plus, LogOut, X, Users, Building2, Settings } from 'lucide-react';
+import { LayoutDashboard, Plus, LogOut, X, Users, Building2, Settings, Cpu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSettingsStore } from '../store/settingsStore';
 import styles from './Sidebar.module.css';
@@ -87,6 +87,17 @@ export function Sidebar({ onClose }: SidebarProps) {
         >
           <Settings size={18} className={styles.navIcon} />
           <span>Settings</span>
+        </NavLink>
+
+        <NavLink
+          to="/internal/architecture"
+          className={({ isActive }) =>
+            `${styles.navLink} ${isActive ? styles.active : ''}`
+          }
+          onClick={onClose}
+        >
+          <Cpu size={18} className={styles.navIcon} />
+          <span>Sistem & Arsitektur</span>
         </NavLink>
       </div>
 

@@ -1,0 +1,59 @@
+{
+  "schema_version": 2,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Bossquh CRM — Quotation State Machine & Lifecycle",
+    "subtitle": "State Transition Model: Active Progression, Review Loop, Strict Deletion Guard & Immutable Terminal States",
+    "output": "frontend/public/diagrams/lifecycle.html",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "main", "label": "Quotation Progression" },
+    { "id": "waiting", "label": "Review & Negotiation" },
+    { "id": "terminal", "label": "Terminal Outcomes (Immutable)" },
+    { "id": "purge", "label": "Integrity Deletion" }
+  ],
+  "states": [
+    { "id": "draft", "type": "start", "label": "DRAFT", "sublabel": "initial quotation", "lane": "main", "col": 0, "tag": "mutable" },
+    { "id": "sent", "type": "active", "label": "SENT", "sublabel": "token link minted", "lane": "main", "col": 1, "tag": "link active" },
+    { "id": "viewing", "type": "waiting", "label": "REVIEWING", "sublabel": "customer in session", "lane": "waiting", "col": 2, "tag": "7-step verified" },
+    { "id": "negotiating", "type": "waiting", "label": "NEGOTIATING", "sublabel": "real-time chat", "lane": "waiting", "col": 3, "tag": "discussion" },
+    { "id": "purged", "type": "failure", "label": "PURGED", "sublabel": "draft & 0 notes only", "lane": "purge", "col": 0, "tag": "deleted" },
+    { "id": "expired", "type": "failure", "label": "EXPIRED", "sublabel": "validUntil elapsed", "lane": "terminal", "col": 2, "tag": "terminal lock" },
+    { "id": "rejected", "type": "failure", "label": "REJECTED", "sublabel": "declined by client", "lane": "terminal", "col": 3, "tag": "terminal lock" },
+    { "id": "approved", "type": "success", "label": "APPROVED", "sublabel": "accepted by client", "lane": "terminal", "col": 4, "tag": "terminal lock" }
+  ],
+  "transitions": [
+    { "from": "draft", "to": "sent", "label": "POST /generate-link", "variant": "emphasis" },
+    { "from": "draft", "to": "purged", "label": "DELETE (0 notes)", "variant": "dashed" },
+    { "from": "draft", "to": "expired", "label": "validUntil past", "variant": "security" },
+    { "from": "sent", "to": "viewing", "label": "GET /verify-link", "variant": "emphasis" },
+    { "from": "sent", "to": "expired", "label": "validUntil < NOW", "variant": "security" },
+    { "from": "viewing", "to": "negotiating", "label": "chat msg sent" },
+    { "from": "negotiating", "to": "viewing", "label": "offer clarified" },
+    { "from": "viewing", "to": "approved", "label": "APPROVE action", "variant": "emphasis" },
+    { "from": "viewing", "to": "rejected", "label": "REJECT action", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Ordered State Rail",
+      "items": [
+        "Quotation begins at DRAFT where line items, discounts, and customer details are configured",
+        "Link generation mints capability token and advances state to SENT",
+        "Customer access triggers 7-step verification moving into REVIEWING and NEGOTIATING"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Terminal State Immutability",
+      "items": [
+        "APPROVED, REJECTED, and EXPIRED are strictly terminal and immutable (§2.3 Aturan #2)",
+        "Any subsequent update attempt returns HTTP 409 TERMINAL_STATE_LOCKED",
+        "Deletion strictly restricted to DRAFT status with zero notes and zero messages (§2.3 Aturan #1)"
+      ]
+    }
+  ]
+}

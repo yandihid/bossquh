@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Bossquh CRM — System Architecture",
+    "subtitle": "High-Level Architecture: Core Components, Zero-Trust Boundaries & Serverless Infrastructure",
+    "output": "frontend/public/diagrams/architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "staff", "type": "external", "label": "Internal Staff", "sublabel": "Admin & Sales (Web SPA)", "icon": "person", "pos": [40, 180], "size": [130, 64] },
+    { "id": "customer", "type": "external", "label": "Customer", "sublabel": "Recipient (/q/:token)", "icon": "person", "pos": [40, 380], "size": [130, 64] },
+    { "id": "hosting", "type": "cloud", "label": "Firebase Hosting", "sublabel": "Global CDN / SPA Assets", "icon": "cloud", "pos": [220, 280], "size": [140, 64], "tag": "bossquh.web.app" },
+    { "id": "auth", "type": "security", "label": "Firebase Auth", "sublabel": "Identity & Custom Claims", "icon": "security", "pos": [430, 140], "size": [140, 64], "tag": "RBAC Enforced" },
+    { "id": "api", "type": "backend", "label": "Cloud Run API", "sublabel": "bossquh-api (Express)", "icon": "backend", "pos": [430, 300], "size": [140, 64], "tag": "Scale-to-Zero" },
+    { "id": "storage", "type": "cloud", "label": "Cloud Storage", "sublabel": "Logos, eSign & Attachments", "icon": "cloud", "pos": [430, 480], "size": [140, 64], "tag": "Capability Tokens" },
+    { "id": "db_quotes", "type": "database", "label": "Firestore Quotes", "sublabel": "quotations & customers", "icon": "database", "pos": [700, 180], "size": [140, 64], "tag": "Denormalized Data" },
+    { "id": "db_links", "type": "database", "label": "Quotation Links", "sublabel": "quotation_links (64-hex)", "icon": "database", "pos": [700, 320], "size": [140, 64], "tag": "256-bit Entropy" },
+    { "id": "ttl_engine", "type": "backend", "label": "TTL Cleaner", "sublabel": "Managed TTL Policy", "icon": "clock", "pos": [950, 320], "size": [130, 64], "tag": "Zero-Cost Sweeper" },
+    { "id": "db_collab", "type": "database", "label": "Live Collab", "sublabel": "messages & notes", "icon": "database", "pos": [700, 460], "size": [140, 64], "tag": "Real-time Chat" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)", "wraps": ["hosting", "auth", "api", "storage", "db_quotes", "db_links", "ttl_engine", "db_collab"] },
+    { "kind": "security-group", "label": "Zero-Trust Compute & Policy Boundary", "wraps": ["auth", "api"] }
+  ],
+  "connections": [
+    { "id": "staff-hosting", "from": "staff", "to": "hosting", "label": "HTTPS Load", "variant": "default" },
+    { "id": "customer-hosting", "from": "customer", "to": "hosting", "label": "HTTPS Load", "variant": "default" },
+    { "id": "staff-auth", "from": "staff", "to": "auth", "label": "Sign-In (JWT)", "variant": "security" },
+    { "id": "staff-api", "from": "staff", "to": "api", "label": "Bearer Token API", "variant": "emphasis" },
+    { "id": "customer-api", "from": "customer", "to": "api", "label": "Capability Token", "variant": "emphasis" },
+    { "id": "api-auth", "from": "api", "to": "auth", "label": "Verify Token & Role", "variant": "security" },
+    { "id": "api-storage", "from": "api", "to": "storage", "label": "UUID Capability Token", "variant": "default", "labelAt": [500, 420] },
+    { "id": "api-quotes", "from": "api", "to": "db_quotes", "label": "Atomic Batch Write", "variant": "emphasis" },
+    { "id": "api-links", "from": "api", "to": "db_links", "label": "Token Mint & Check", "variant": "emphasis" },
+    { "id": "ttl-links", "from": "ttl_engine", "to": "db_links", "label": "Purge expiresAt", "variant": "dashed" },
+    { "id": "customer-chat", "from": "customer", "to": "db_collab", "label": "Client Rules Live Chat", "variant": "default" },
+    { "id": "api-collab", "from": "api", "to": "db_collab", "label": "Admin Notes & Purge", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Zero-Trust Compute & Cloud Run",
+      "items": [
+        "Cloud Run bossquh-api runs isolated container with Scale-to-Zero efficiency",
+        "Endpoints protected by strict RBAC middleware (requireAdmin) and Firebase ID token verification",
+        "Public access strictly scoped to capability-tokenized endpoints (/verify-link, /customer-action)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Firestore Architecture & Data Contract",
+      "items": [
+        "Write-Time Denormalization copies customer metadata into quotation._denormalized to eliminate N+1 queries",
+        "Batch chunking (CHUNK_SIZE = 400) guarantees safe customer synchronizations within Firestore limits",
+        "Serverless Firestore TTL engine automatically purges expired quotation_links with zero compute cost"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security & Capability Storage",
+      "items": [
+        "Client writes to Firestore collections blocked entirely except strictly scoped /messages subcollection",
+        "Cloud Storage disables public bucket ACLs; files secured via unguessable UUID download tokens",
+        "Terminal state immutability (APPROVED, REJECTED, EXPIRED) locked at the database and API layer"
+      ]
+    }
+  ]
+}
