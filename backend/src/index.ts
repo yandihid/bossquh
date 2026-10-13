@@ -44,17 +44,20 @@ app.use(morgan('combined'));
 app.use(express.json({ limit: '1mb' }));
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
-app.get('/health', (_req: Request, res: Response) => {
+const healthHandler = (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'ok',
     service: 'bossquh-api',
     timestamp: new Date().toISOString(),
     version: '1.0.0',
   });
-});
+};
+
+app.get('/health', healthHandler);
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 const apiRouter = express.Router();
+apiRouter.get('/health', healthHandler);
 
 // POST /generate-link — internal auth required
 apiRouter.use('/generate-link', authMiddleware, generateLinkRouter);
