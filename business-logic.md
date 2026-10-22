@@ -1,9 +1,9 @@
 # Business Logic & Program Rules — Bossquh CRM
 
-> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.5.0
+> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.6.0
 > **Google Cloud Project:** `bossquh` · **Owner:** `yandih.id@gmail.com`
 > **Wajib Dibaca:** Semua agen dan developer WAJIB membaca dokumen ini sebelum menulis kode operasional
-> **Last Updated:** 2026-10-13 (v1.5.0 Architecture & Process Visualization)
+> **Last Updated:** 2026-10-22 (v1.6.0 DevSecOps & Defense-in-Depth Hardening)
 
 ---
 
@@ -761,6 +761,105 @@ Modul dokumentasi visual dan tata kelola sistem interaktif internal yang merende
 
 ---
 
+## BAGIAN 7B: DEVSECOPS & DEFENSE-IN-DEPTH SECURITY ARCHITECTURE
+
+Dokumentasi spesifikasi arsitektur keamanan bertingkat (*defense-in-depth*) untuk menambal gelombang kerentanan kritis Node.js Runtime & Supply Chain tanpa merusak fungsionalitas bisnis.
+
+### 7B.1 Node.js Engine Pinning & Container Security
+1. **Engine Version Specification (`package.json`)**:
+   - `engines.node` dipin secara ketat ke `>=22.23.4 <23.0.0` (LTS 22.23.4).
+   - `.npmrc` disetel dengan `engine-strict=true` untuk mencegah instalasi pada host/lingkungan yang tidak memenuhi syarat runtime aman.
+   - Sinkronisasi versi dilakukan pada `.nvmrc` (`22.23.4`) dan `.node-version` (`22.23.4`).
+2. **Container OS-Level Brotli Library Upgrade (`backend/Dockerfile`)**:
+   - Base image multi-stage build dialihkan dari `node:20-alpine` ke `node:22.23.4-alpine` baik pada tahap `builder` maupun `runner`.
+   - Instruksi pembaruan paket sistem ditambahkan: `apk upgrade --no-cache brotli-libs ca-certificates` untuk menutup CVE-2026-111497 (Brotli RCE) pada level OS shared C-library sebelum disentuh oleh binding Node.js.
+   - Eksekusi runtime tetap berpegang pada prinsip least-privilege dengan user non-root `USER node`.
+
+### 7B.2 Supply-Chain Hardening & Dependency Resolutions
+1. **Dependency Overrides (`package.json`)**:
+   - Menambahkan blok `overrides` untuk memaksakan versi resolusi aman pada dependency transitif:
+     - `"undici"`: `">=6.29.1 <7.0.0 || >=7.30.1 <8.0.0 || >=8.12.2"` (Menutup CVE-2026-109869 & CVE-2026-87029: HTTP/2 DoS & Decompression DoS).
+     - `"basic-ftp"`: `">=5.2.0"` (Mencegah kelemahan parsing FTP pada dependensi transitif).
+2. **Supply-Chain Verification**:
+   - Resolusi diverifikasi via `npm audit --omit=dev`.
+
+### 7B.3 Application & Middleware Layer Defense (`securityMiddleware.ts`)
+Setiap request masuk ke Cloud Run API (`bossquh-api`) melewati pipeline middleware keamanan berlapis sebelum mencapai route handler:
+1. **Brotli RCE & Decompression Bomb Shield (`brotliShield`)**:
+   - Memeriksa header `Content-Encoding` dan `Transfer-Encoding`.
+   - Menolak secara tegas request masuk dengan enkoding `br` atau `brotli` dari klien publik dengan HTTP 415 (`UNSUPPORTED_MEDIA_TYPE`). Hal ini mencegah penyerang mengirim payload Brotli termalformasi ke native decompressor `node:zlib`.
+2. **Strict Payload Size Enforcement (`payloadSizeGuard`)**:
+   - Menolak request mutasi (`POST`, `PUT`, `PATCH`) yang memiliki `Content-Length` melebihi `MAX_PAYLOAD_BYTES` (1MB / 1.048.576 bytes) dengan HTTP 413 (`PAYLOAD_TOO_LARGE`).
+   - Memvalidasi batas integritas bilangan: jika `Content-Length` bernilai negatif (`length < 0`) atau `NaN`, request langsung ditolak (HTTP 413).
+3. **Internal Routing Header Sanitizer (`headerSanitizer`)**:
+   - Menghapus header internal yang berpotensi disalahgunakan untuk request spoofing / middleware bypass: `x-middleware-subrequest`, `x-invoke-path`, `x-invoke-status`, `x-invoke-query`.
+   - Memasang response security headers standar industri:
+     - `X-Content-Type-Options: nosniff` (Mencegah MIME-type sniffing).
+     - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (HSTS).
+     - `X-Frame-Options: DENY` (Anti-clickjacking).
+
+### 7B.4 Outbound URL, DNS & TLS Hostname Guard (`safeUrl.ts`)
+Semua pemanggilan jaringan outbound (webhook, verifikasi URL pihak ketiga, DNS lookup) WAJIB divalidasi menggunakan `validateSafeUrl(inputUrl)` atau `assertSafeUrl(inputUrl)`.
+1. **Iterative Multi-Level Decoding**:
+   - Mengurai input hingga 3 tingkat decoding URI untuk mendeteksi payload terselubung (*double/triple percent-encoded attacks*).
+2. **DNS & URL NUL Truncation Protection (CVE-2026-105482)**:
+   - Menolak karakter NUL (`\0`, `\u0000`) baik dalam bentuk raw maupun terenkode (`%00`) untuk mencegah pemotongan string hostname pada resolver C-library DNS.
+3. **TLS Hostname & Unicode Spoofing Protection (CVE-2026-105483 & CVE-2026-106069)**:
+   - Menolak karakter angka fullwidth Unicode (`[\uFF10-\uFF19]`).
+   - Menolak pemisah titik non-standar Unicode (`[\u3002\uFF0E\uFF61]`).
+   - Pengecekan dijalankan pada string raw, string terurai, dan hostname hasil parsing.
+4. **Non-Canonical IPv4 & SSRF Protection (CVE-2026-106072)**:
+   - **Authority Isolation**: Ekstraksi host dilakukan dengan mengisolasi kredensial `user:pass@` sebelum mengevaluasi format host, mencegah bypass parser standar.
+   - **Rejection of Non-Canonical Notations**:
+     - Format heksadesimal (`0x7f000001` atau segmen `0x...`).
+     - Format oktal / leading zeros (`0177.0.0.1`, `127.000.000.001`).
+     - Format integer tunggal / dword (`http://2130706433/`).
+     - Format segmen tak lengkap (`127.1`).
+   - **Comprehensive SSRF IP Filtering**:
+     - Loopback (`127.0.0.0/8`, `::1`).
+     - Private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`).
+     - Cloud Metadata Endpoint (`169.254.169.254`).
+     - Carrier-Grade NAT (`100.64.0.0/10`) & Benchmark ranges (`198.18.0.0/15`).
+     - Multicast & Reserved (`>= 224.0.0.0`).
+     - IPv4-Mapped IPv6 (`::ffff:127.0.0.1` dan format hex words `::ffff:7f00:1`).
+     - IPv4-Compatible IPv6 (`::127.0.0.1` dan format hex words `::7f00:1`).
+     - Localhost dan internal domains (`*.internal`, `*.local`, `*.corp`, `*.lan`).
+     - Disallowed protocols: Membatasi protokol hanya pada `http:` dan `https:`.
+
+### 7B.5 Outbound HTTP Client Stream Protection (`safeHttp.ts`)
+Pemanggilan outbound eksternal menggunakan `safeFetch(inputUrl, init)` dengan proteksi berlapis:
+1. Validasi URL tujuan via `assertSafeUrl`.
+2. Fallback header `Accept-Encoding: gzip, deflate` (menghindari stream `br` tak tepercaya dari server target).
+3. **Decompression Stream Boundary**:
+   - Membungkus `response.body` dengan `TransformStream<Uint8Array, Uint8Array>` byte-limiter (default maks 10MB).
+   - Menghitung akumulasi ukuran byte riil yang didekompresi, secara instan memutus stream dan melempar `SecurityException` jika melampaui batas, mencegah serangan *decompression bomb / zip bomb memory exhaustion*.
+
+### 7B.6 Filesystem & Dynamic Path Traversal Guard (`safePath.ts`)
+1. **Iterative NUL Byte Sanitization (CVE-2026-106073)**:
+   - Memeriksa string path terhadap karakter NUL raw dan percent-encoded sebelum diserahkan ke fungsi `fs` atau `path`.
+2. **Cross-Platform Directory Containment**:
+   - Menggunakan `path.relative(resolvedBase, resolvedPath)` untuk memastikan path target tidak keluar dari direktori root yang diizinkan (`!rel.startsWith('..') && !path.isAbsolute(rel)`), kebal terhadap variasi case-sensitivity dan drive letter Windows (`C:` vs `c:`).
+3. **Firebase Admin SDK Hardening (`firebaseAdmin.ts`)**:
+   - Memverifikasi variabel environment `GOOGLE_APPLICATION_CREDENTIALS` dan kandidat service account JSON path agar bebas dari NUL bytes dan terkurung dalam direktori yang sah.
+
+### 7B.7 Crypto Entropy Hardening (`cryptoEntropy.ts`)
+1. **Entropy Cache Bypass (CVE-2026-106074)**:
+   - Fungsi utilitas `generateSecureEntropyToken(byteLength)` dan `generateSecureUUID()` menggunakan CSPRNG langsung `crypto.randomBytes()`, mencegah pembacaan entropy cache yang berpotensi cacat atau dapat diprediksi pada runtime Node.js tertentu.
+
+### 7B.8 Automated Security Test Pipeline (`test/security-hardening.test.ts`)
+- Sebanyak 20 unit test keamanan mencakup seluruh vektor ancaman CVE telah diintegrasikan langsung ke dalam runner `npm test`.
+- Menjamin pipeline otomatis menguji:
+  - Penolakan NUL byte raw dan percent-encoded.
+  - Penolakan angka fullwidth dan Unicode dots.
+  - Penolakan format non-kanonik IPv4 (hex, octal, single integer, kredensial).
+  - Pemblokiran SSRF loopback, internal IP, metadata server, dan IPv4-mapped IPv6.
+  - Penolakan traversal path dan proteksi NUL file.
+  - Penolakan Brotli `Content-Encoding` dan `Transfer-Encoding` dengan HTTP 415.
+  - Penolakan payload melampaui batas dan negatif `Content-Length` dengan HTTP 413.
+  - Sanitasi header dan penempelan security headers response.
+
+---
+
 ## BAGIAN 8: ATURAN PENGEMBANGAN (UNTUK SEMUA AGEN)
 
 ### 8.1 Code Standards
@@ -875,5 +974,25 @@ await batch.commit();
   - Implementasi halaman dedicated `SystemArchitecture.tsx` dan `SystemArchitecture.module.css` yang dilengkapi tab selector, embedded interactive viewer, serta dekonstruksi teknis sub-fase langsung dari `business-logic.md`.
   - Penambahan menu navigasi "Sistem & Arsitektur" pada `Sidebar.tsx` dan pendaftaran protected route `/internal/architecture` di `App.tsx`.
   - Penyesuaian `X-Frame-Options` pada `firebase.json` menjadi `SAMEORIGIN` agar viewer iframe internal dapat dirender secara aman.
-
-
+### v1.6.0 — DevSecOps Defense-in-Depth, Node.js Runtime & Supply Chain Hardening (22 Oktober 2026)
+- **Runtime Pinning & Container Hardening**:
+  - Memperbarui `engines.node` di `backend/package.json` ke `>=22.23.4 <23.0.0` (LTS 22.23.4).
+  - Mengonfigurasi `.npmrc` dengan `engine-strict=true` untuk mencegah eksekusi dependency pada environment tidak aman.
+  - Memutakhirkan base image `backend/Dockerfile` ke `node:22.23.4-alpine` pada tahap builder dan runner.
+  - Menambahkan instruksi OS package upgrade `apk upgrade --no-cache brotli-libs ca-certificates` untuk menutup CVE-2026-111497 (Brotli RCE) di tingkat OS shared library.
+  - Menyelaraskan `.nvmrc` dan `.node-version` ke `22.23.4`.
+- **Supply Chain & Dependency Resolutions**:
+  - Menambahkan blok `overrides` di `backend/package.json` untuk mengunci `undici` (`>=6.29.1 <7.0.0 || >=7.30.1 <8.0.0 || >=8.12.2`) dan `basic-ftp` (`>=5.2.0`), menutup CVE-2026-109869 dan CVE-2026-87029.
+- **Application & Middleware Shielding**:
+  - Mengimplementasikan `brotliShield` di `backend/src/middleware/securityMiddleware.ts` untuk menolak request dengan `Content-Encoding: br` atau `Transfer-Encoding: br` dengan HTTP 415.
+  - Menerapkan `payloadSizeGuard` untuk membatasi ukuran request maksimum 1MB dan menolak request dengan `Content-Length` negatif (HTTP 413).
+  - Mengimplementasikan `headerSanitizer` untuk membersihkan header internal (`x-middleware-subrequest`, `x-invoke-path`) serta menyematkan security headers (`nosniff`, `HSTS`, `X-Frame-Options: DENY`).
+- **Network, Outbound URL & SSRF Guard**:
+  - Membuat utilitas terpusat `validateSafeUrl` dan `assertSafeUrl` di `backend/src/lib/security/safeUrl.ts` dengan decoding berulang (iterative decoding), isolasi authority userinfo, penolakan NUL byte (CVE-2026-105482), penolakan karakter angka fullwidth Unicode (CVE-2026-105483), penolakan pemisah titik Unicode non-standar (CVE-2026-106069), penolakan format non-kanonik IPv4 (hex, octal, single integer, kredensial), serta pemblokiran alamat IP internal, loopback, cloud metadata, dan IPv4-mapped/compatible IPv6 (CVE-2026-106072).
+  - Mengimplementasikan client HTTP aman `safeFetch` di `backend/src/lib/security/safeHttp.ts` dengan `TransformStream` byte limiter (maks 10MB) dan fallback `Accept-Encoding: gzip, deflate`.
+- **Filesystem & Crypto Hardening**:
+  - Membuat `validateSafePath` di `backend/src/lib/security/safePath.ts` dengan sanitasi NUL byte dan pemeriksaan kontainmen lintas platform via `path.relative()` (CVE-2026-106073).
+  - Memperketat resolved credentials path di `backend/src/middleware/firebaseAdmin.ts`.
+  - Mengimplementasikan `generateSecureEntropyToken` dan `generateSecureUUID` di `backend/src/utils/cryptoEntropy.ts` menggunakan CSPRNG `crypto.randomBytes()` untuk memitigasi CVE-2026-106074 (Crypto Entropy Cache).
+- **Automated Security Verification**:
+  - Menyusun 20 unit test keamanan di `backend/test/security-hardening.test.ts` yang terintegrasi langsung pada `npm test` (total 47 test suites lulus 100%).

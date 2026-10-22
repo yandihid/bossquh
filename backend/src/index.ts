@@ -15,10 +15,12 @@ import customersRouter from './routes/customers';
 import usersRouter from './routes/users';
 import settingsRouter from './routes/settings';
 import { authMiddleware } from './middleware/authMiddleware';
+import { defenseInDepthSecurityMiddleware } from './middleware/securityMiddleware';
 const app = express();
 
 // ─── Security ────────────────────────────────────────────────────────────────
 app.use(helmet());
+app.use(defenseInDepthSecurityMiddleware);
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 const allowedOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(',').map(s => s.trim());
