@@ -1,14 +1,8 @@
 import { create } from 'zustand';
 import api from '../services/api';
+import type { CompanySettings } from '../types/quotation';
 
-export interface CompanySettings {
-  companyName: string;
-  addressLine1: string;
-  addressLine2: string;
-  contactInfo: string;
-  logoUrl: string;
-  esignUrl: string;
-}
+export type { CompanySettings };
 
 interface SettingsStore {
   settings: CompanySettings | null;

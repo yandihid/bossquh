@@ -6,6 +6,12 @@ import { authMiddleware, requireAdmin } from '../middleware/authMiddleware';
 
 const router = Router();
 
+const DEFAULT_TERMS_AND_CONDITIONS = [
+  'Harga yang tercantum sudah merupakan harga net.',
+  'Pembayaran dilakukan selambat-lambatnya 14 hari kerja.',
+  'Penawaran ini berlaku sesuai dengan tanggal validitas di atas.',
+];
+
 const settingsSchema = z.object({
   companyName: z.string().min(1).max(200),
   addressLine1: z.string().min(1).max(200),
@@ -13,6 +19,7 @@ const settingsSchema = z.object({
   contactInfo: z.string().min(1).max(200),
   logoBase64: z.string().optional().or(z.literal('')),
   esignBase64: z.string().optional().or(z.literal('')),
+  termsAndConditions: z.array(z.string().max(500)).max(20).optional(),
 });
 
 // GET /settings
@@ -28,10 +35,16 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
         contactInfo: 'support@bossquh.com | +62 (21) 5088-0123',
         logoUrl: '',
         esignUrl: '',
+        termsAndConditions: DEFAULT_TERMS_AND_CONDITIONS,
       });
       return;
     }
-    res.status(200).json(docSnap.data());
+    const data = docSnap.data() || {};
+    const termsAndConditions =
+      Array.isArray(data.termsAndConditions) && data.termsAndConditions.length > 0
+        ? data.termsAndConditions
+        : DEFAULT_TERMS_AND_CONDITIONS;
+    res.status(200).json({ ...data, termsAndConditions });
   } catch (err: unknown) {
     console.error('[getSettings] Error:', err);
     const message = err instanceof Error ? err.message : 'Internal server error.';
@@ -55,19 +68,44 @@ router.put('/', authMiddleware, requireAdmin, async (req: Request, res: Response
     return;
   }
 
-  const { companyName, addressLine1, addressLine2, contactInfo, logoBase64, esignBase64 } = parseResult.data;
+  const {
+    companyName,
+    addressLine1,
+    addressLine2,
+    contactInfo,
+    logoBase64,
+    esignBase64,
+    termsAndConditions,
+  } = parseResult.data;
 
   try {
     let logoUrl = '';
     let esignUrl = '';
+    let resolvedTerms = [...DEFAULT_TERMS_AND_CONDITIONS];
 
-    // Check if previous settings exist to preserve old URLs if base64 is empty/not updated
+    // Check if previous settings exist to preserve old URLs and terms if not updated
     const docRef = db.collection('settings').doc('global');
     const docSnap = await docRef.get();
     if (docSnap.exists) {
       const currentData = docSnap.data() || {};
       logoUrl = currentData.logoUrl || '';
       esignUrl = currentData.esignUrl || '';
+      if (Array.isArray(currentData.termsAndConditions) && currentData.termsAndConditions.length > 0) {
+        resolvedTerms = currentData.termsAndConditions;
+      }
+    }
+
+    if (termsAndConditions !== undefined) {
+      const cleanedTerms = termsAndConditions.map((item) => item.trim()).filter(Boolean);
+      if (cleanedTerms.length === 0) {
+        res.status(400).json({
+          error: 'VALIDATION_ERROR',
+          message: 'Minimal 1 poin Keterangan / S&K harus diisi.',
+          details: { termsAndConditions: ['Minimal 1 poin Keterangan / S&K harus diisi.'] },
+        });
+        return;
+      }
+      resolvedTerms = cleanedTerms;
     }
 
     const bucketName = process.env.FIREBASE_STORAGE_BUCKET || 'bossquh.firebasestorage.app';
@@ -122,6 +160,7 @@ router.put('/', authMiddleware, requireAdmin, async (req: Request, res: Response
       contactInfo,
       logoUrl,
       esignUrl,
+      termsAndConditions: resolvedTerms,
       updatedAt: new Date().toISOString(),
     };
 

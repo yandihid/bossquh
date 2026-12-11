@@ -1,7 +1,18 @@
 import { useEffect, useState, useRef } from 'react';
-import { Settings as SettingsIcon, Save, Upload, HelpCircle, Building } from 'lucide-react';
+import {
+  Settings as SettingsIcon,
+  Save,
+  Upload,
+  HelpCircle,
+  Building,
+  FileText,
+  Plus,
+  Trash2,
+  RotateCcw,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useSettingsStore } from '../../store/settingsStore';
+import { DEFAULT_TERMS_AND_CONDITIONS } from '../../utils/quotationPagination';
 import styles from './Settings.module.css';
 
 // ── WebP Compression Helper ──
@@ -69,6 +80,11 @@ export default function Settings() {
   const [esignPreviewUrl, setEsignPreviewUrl] = useState('');
   const [esignCompressing, setEsignCompressing] = useState(false);
 
+  // Default Terms & Conditions (Keterangan / S&K)
+  const [termsAndConditions, setTermsAndConditions] = useState<string[]>([
+    ...DEFAULT_TERMS_AND_CONDITIONS,
+  ]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const esignFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -85,6 +101,11 @@ export default function Settings() {
       setContactInfo(settings.contactInfo || '');
       setPreviewUrl(settings.logoUrl || '');
       setEsignPreviewUrl(settings.esignUrl || '');
+      setTermsAndConditions(
+        settings.termsAndConditions && settings.termsAndConditions.length > 0
+          ? [...settings.termsAndConditions]
+          : [...DEFAULT_TERMS_AND_CONDITIONS]
+      );
     }
   }, [settings]);
 
@@ -145,11 +166,38 @@ export default function Settings() {
     esignFileInputRef.current?.click();
   };
 
+  const handleTermChange = (index: number, value: string) => {
+    setTermsAndConditions((prev) => prev.map((item, idx) => (idx === index ? value : item)));
+  };
+
+  const handleAddTerm = () => {
+    if (termsAndConditions.length >= 20) {
+      toast.error('Maksimal 20 poin Keterangan / S&K.');
+      return;
+    }
+    setTermsAndConditions((prev) => [...prev, '']);
+  };
+
+  const handleRemoveTerm = (index: number) => {
+    if (termsAndConditions.length <= 1) return;
+    setTermsAndConditions((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleResetDefaultTerms = () => {
+    setTermsAndConditions([...DEFAULT_TERMS_AND_CONDITIONS]);
+  };
+
   // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!companyName.trim() || !addressLine1.trim() || !addressLine2.trim() || !contactInfo.trim()) {
       toast.error('Semua data alamat dan nama perusahaan harus diisi!');
+      return;
+    }
+
+    const cleanedTerms = termsAndConditions.map((t) => t.trim()).filter(Boolean);
+    if (cleanedTerms.length === 0) {
+      toast.error('Minimal 1 poin Keterangan / S&K harus diisi!');
       return;
     }
 
@@ -163,6 +211,7 @@ export default function Settings() {
         logoBase64,
         esignUrl: settings?.esignUrl || '',
         esignBase64,
+        termsAndConditions: cleanedTerms,
       });
       // Clear base64 states once saved
       setLogoBase64('');
@@ -246,6 +295,62 @@ export default function Settings() {
                   placeholder="e.g. info@bossquh.com | +62 (21) 555-0123"
                   required
                 />
+              </div>
+
+              <div className={styles.termsSection}>
+                <div className={styles.sectionHeader}>
+                  <FileText size={16} className={styles.sectionIcon} />
+                  <h3>Keterangan / S&amp;K Default (PDF)</h3>
+                </div>
+                <p className={styles.infoText}>
+                  Poin berikut otomatis digunakan sebagai default pada setiap penawaran baru dan tetap dapat diubah per transaksi di form Quotation.
+                </p>
+
+                <div className={styles.termsListEditor}>
+                  {termsAndConditions.map((term, idx) => (
+                    <div key={idx} className={styles.termsRow}>
+                      <span className={styles.termsIndex}>{idx + 1}.</span>
+                      <input
+                        type="text"
+                        className={styles.input}
+                        value={term}
+                        maxLength={500}
+                        placeholder={`Poin Keterangan / S&K #${idx + 1}`}
+                        onChange={(e) => handleTermChange(idx, e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className={styles.termsDeleteBtn}
+                        onClick={() => handleRemoveTerm(idx)}
+                        disabled={termsAndConditions.length <= 1}
+                        aria-label={`Hapus poin ${idx + 1}`}
+                        title="Hapus poin"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className={styles.termsActionsRow}>
+                  <button
+                    type="button"
+                    className={styles.termsSecondaryBtn}
+                    onClick={handleAddTerm}
+                    disabled={termsAndConditions.length >= 20}
+                  >
+                    <Plus size={14} />
+                    <span>Tambah Poin</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.termsSecondaryBtn}
+                    onClick={handleResetDefaultTerms}
+                  >
+                    <RotateCcw size={14} />
+                    <span>Reset Default</span>
+                  </button>
+                </div>
               </div>
             </div>
 

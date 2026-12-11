@@ -121,7 +121,20 @@ router.get('/:token', async (req: Request, res: Response): Promise<void> => {
 
     // Fetch global settings if they exist
     const settingsSnap = await db.collection('settings').doc('global').get();
-    const settings = settingsSnap.exists ? settingsSnap.data() : undefined;
+    const rawSettings = settingsSnap.exists ? settingsSnap.data() : undefined;
+    const settings = rawSettings
+      ? {
+          ...rawSettings,
+          termsAndConditions:
+            Array.isArray(rawSettings.termsAndConditions) && rawSettings.termsAndConditions.length > 0
+              ? rawSettings.termsAndConditions
+              : [
+                  'Harga yang tercantum sudah merupakan harga net.',
+                  'Pembayaran dilakukan selambat-lambatnya 14 hari kerja.',
+                  'Penawaran ini berlaku sesuai dengan tanggal validitas di atas.',
+                ],
+        }
+      : undefined;
 
     // Step 8: Return quotation data + link metadata + notes + settings
     res.status(200).json({
@@ -136,6 +149,9 @@ router.get('/:token', async (req: Request, res: Response): Promise<void> => {
         items: quotation.items ?? [],
         openingRemarks: quotation.openingRemarks,
         closingRemarks: quotation.closingRemarks,
+        termsAndConditions: Array.isArray(quotation.termsAndConditions)
+          ? quotation.termsAndConditions
+          : undefined,
         signatoryName: quotation.signatoryName || '',
         signatoryRole: quotation.signatoryRole || '',
         esignUrl: quotation.esignUrl || '',

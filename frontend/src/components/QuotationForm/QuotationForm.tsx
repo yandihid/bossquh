@@ -3,11 +3,16 @@
 // =============================================================================
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FileText, Plus, Trash2, Upload } from 'lucide-react';
+import { FileText, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useQuotationStore } from '../../store/quotationStore';
 import { useCustomerStore } from '../../store/customerStore';
+import { useSettingsStore } from '../../store/settingsStore';
 import { calculateQuotation } from '../../utils/calculators';
+import {
+  DEFAULT_TERMS_AND_CONDITIONS,
+  resolveTermsAndConditions,
+} from '../../utils/quotationPagination';
 import type { Customer } from '../../types/quotation';
 import styles from './QuotationForm.module.css';
 
@@ -102,6 +107,8 @@ export function QuotationForm() {
   const isLoading = useQuotationStore((s) => s.isLoading);
 
   const { customers, fetchCustomers } = useCustomerStore();
+  const settings = useSettingsStore((s) => s.settings);
+  const fetchSettings = useSettingsStore((s) => s.fetchSettings);
 
   // Selected customer profile
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
@@ -111,6 +118,10 @@ export function QuotationForm() {
   const [notes, setNotes] = useState('');
   const [openingRemarks, setOpeningRemarks] = useState('Dengan hormat,\nBersama surat ini, kami mengajukan penawaran harga untuk...');
   const [closingRemarks, setClosingRemarks] = useState('Demikian penawaran ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.');
+  const [termsAndConditions, setTermsAndConditions] = useState<string[]>([
+    ...DEFAULT_TERMS_AND_CONDITIONS,
+  ]);
+  const [termsTouched, setTermsTouched] = useState(false);
   const [signatoryName, setSignatoryName] = useState('');
   const [signatoryRole, setSignatoryRole] = useState('Sales Team');
   const [esignBase64, setEsignBase64] = useState('');
@@ -127,10 +138,18 @@ export function QuotationForm() {
   // ── Fetch dependencies ──
   useEffect(() => {
     fetchCustomers();
+    fetchSettings();
     if (isEdit && quotations.length === 0) {
       fetchQuotations();
     }
-  }, [fetchCustomers, isEdit, quotations.length, fetchQuotations]);
+  }, [fetchCustomers, fetchSettings, isEdit, quotations.length, fetchQuotations]);
+
+  // Pre-fill new quotation terms from global Settings once fetched (unless user edited them)
+  useEffect(() => {
+    if (!isEdit && !termsTouched && settings?.termsAndConditions?.length) {
+      setTermsAndConditions(resolveTermsAndConditions(undefined, settings.termsAndConditions));
+    }
+  }, [isEdit, termsTouched, settings]);
 
   // ── Pre-fill form if editing ──
   const quotation = isEdit ? quotations.find((q) => q.docId === id) : null;
@@ -159,6 +178,9 @@ export function QuotationForm() {
       setNotes(quotation.notes || '');
       setOpeningRemarks(quotation.openingRemarks || 'Dengan hormat,\nBersama surat ini, kami mengajukan penawaran harga untuk...');
       setClosingRemarks(quotation.closingRemarks || 'Demikian penawaran ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.');
+      setTermsAndConditions(
+        resolveTermsAndConditions(quotation.termsAndConditions, settings?.termsAndConditions)
+      );
       setSignatoryName(quotation.signatoryName || '');
       setSignatoryRole(quotation.signatoryRole || 'Sales Team');
       setEsignUrl(quotation.esignUrl || '');
@@ -181,7 +203,7 @@ export function QuotationForm() {
       }
       setInitialized(true);
     }
-  }, [isEdit, quotation, customers, initialized]);
+  }, [isEdit, quotation, customers, settings, initialized]);
 
   // -------------------------------------------------------------------------
   // Calculations
@@ -246,6 +268,31 @@ export function QuotationForm() {
     );
   };
 
+  const handleTermChange = (idx: number, value: string) => {
+    setTermsTouched(true);
+    setTermsAndConditions((prev) => prev.map((item, i) => (i === idx ? value : item)));
+  };
+
+  const handleAddTerm = () => {
+    if (termsAndConditions.length >= 20) {
+      toast.error('Maksimal 20 poin Keterangan / S&K.');
+      return;
+    }
+    setTermsTouched(true);
+    setTermsAndConditions((prev) => [...prev, '']);
+  };
+
+  const handleRemoveTerm = (idx: number) => {
+    if (termsAndConditions.length <= 1) return;
+    setTermsTouched(true);
+    setTermsAndConditions((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleUseSettingsDefaultTerms = () => {
+    setTermsTouched(true);
+    setTermsAndConditions(resolveTermsAndConditions(undefined, settings?.termsAndConditions));
+  };
+
 
   // -------------------------------------------------------------------------
   // Submit
@@ -254,6 +301,12 @@ export function QuotationForm() {
     e.preventDefault();
     if (!validate() || !selectedCustomer) {
       toast.error('Mohon periksa data formulir. Terdapat isian yang belum valid.');
+      return;
+    }
+
+    const cleanedTerms = termsAndConditions.map((t) => t.trim()).filter(Boolean);
+    if (cleanedTerms.length === 0) {
+      toast.error('Minimal 1 poin Keterangan / S&K harus diisi.');
       return;
     }
 
@@ -286,6 +339,7 @@ export function QuotationForm() {
       notes: notes.trim() || undefined,
       openingRemarks: openingRemarks.trim() || undefined,
       closingRemarks: closingRemarks.trim() || undefined,
+      termsAndConditions: cleanedTerms,
       signatoryName: signatoryName.trim() || undefined,
       signatoryRole: signatoryRole.trim() || undefined,
       esignUrl: esignUrl || undefined,
@@ -524,6 +578,60 @@ export function QuotationForm() {
                 maxLength={2000}
                 onChange={(e) => setNotes(e.target.value)}
               />
+            </div>
+
+            {/* Per-Transaction Terms & Conditions (Keterangan / S&K) */}
+            <div className={styles.termsSection}>
+              <div className={styles.termsHeaderRow}>
+                <div>
+                  <label className={styles.label}>Keterangan / S&amp;K (PDF — Transaksi Ini)</label>
+                  <p className={styles.termsHint}>
+                    Terisi otomatis dari Pengaturan Branding; ubah di sini jika transaksi ini butuh syarat khusus.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.termsBtnSecondary}
+                  onClick={handleUseSettingsDefaultTerms}
+                >
+                  <RotateCcw size={13} />
+                  <span>Gunakan Default Setting</span>
+                </button>
+              </div>
+
+              <div className={styles.termsList}>
+                {termsAndConditions.map((term, idx) => (
+                  <div key={idx} className={styles.termsRow}>
+                    <span className={styles.termsNum}>{idx + 1}.</span>
+                    <input
+                      type="text"
+                      className={styles.input}
+                      value={term}
+                      maxLength={500}
+                      placeholder={`Poin Keterangan / S&K #${idx + 1}`}
+                      onChange={(e) => handleTermChange(idx, e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className={styles.removeBtn}
+                      onClick={() => handleRemoveTerm(idx)}
+                      disabled={termsAndConditions.length <= 1}
+                      aria-label={`Remove term ${idx + 1}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className={styles.addItemBtn}
+                onClick={handleAddTerm}
+                disabled={termsAndConditions.length >= 20}
+              >
+                <Plus size={14} /> Tambah Poin S&amp;K
+              </button>
             </div>
 
             {/* Advanced Settings: Formal Letter Details */}

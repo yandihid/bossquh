@@ -12,6 +12,7 @@ import { StatusPill }         from '../../components/StatusPill/StatusPill';
 import { GenerateLinkModal }  from '../../components/GenerateLinkModal/GenerateLinkModal';
 import { A4QuotationSheet }   from '../../components/DocumentPreview/A4QuotationSheet';
 import { useQuotationStore }  from '../../store/quotationStore';
+import { useSettingsStore }   from '../../store/settingsStore';
 import { formatIDR, formatDate, formatRelative } from '../../utils/formatters';
 import { downloadQuotationPDF } from '../../utils/pdfGenerator';
 import { computeQuotationLayout } from '../../utils/quotationPagination';
@@ -33,6 +34,7 @@ export function QuotationDetail() {
     invalidateCache,
     updateQuotation,
   } = useQuotationStore();
+  const settings = useSettingsStore((state) => state.settings);
 
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [scale, setScale] = useState(1);
@@ -116,7 +118,7 @@ export function QuotationDetail() {
   }
 
   const q = selectedQuotation!;
-  const layoutPageCount = computeQuotationLayout(q).pageCount;
+  const layoutPageCount = computeQuotationLayout(q, settings?.termsAndConditions).pageCount;
 
   return (
     <AppShell>

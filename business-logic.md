@@ -1,9 +1,9 @@
 # Business Logic & Program Rules — Bossquh CRM
 
-> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.7.0
+> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.7.1
 > **Google Cloud Project:** `bossquh` · **Owner:** `yandih.id@gmail.com`
 > **Wajib Dibaca:** Semua agen dan developer WAJIB membaca dokumen ini sebelum menulis kode operasional
-> **Last Updated:** 2026-12-11 (v1.7.0 Adaptive Single-Page A4 PDF Engine & Blueprint Sync)
+> **Last Updated:** 2026-12-11 (v1.7.1 Customizable Keterangan / S&K Settings & Per-Quotation)
 
 ---
 
@@ -27,6 +27,7 @@
 | `status` | `string` | ✅ | Enum: `DRAFT` \| `SENT` \| `APPROVED` \| `REJECTED` \| `EXPIRED` |
 | `openingRemarks` | `string` | ❌ | Paragraf pembuka surat penawaran (opsional, maks 2000 karakter) |
 | `closingRemarks` | `string` | ❌ | Paragraf penutup surat penawaran (opsional, maks 2000 karakter) |
+| `termsAndConditions` | `string[]` | ❌ | Daftar poin *Keterangan / S&K* khusus transaksi (maks 20 poin, @500 karakter) |
 | `signatoryName` | `string` | ❌ | Nama penandatangan kustom pada dokumen penawaran |
 | `signatoryRole` | `string` | ❌ | Jabatan penandatangan kustom (default `"Sales Team"`) |
 | `esignUrl` | `string` | ❌ | Tokenized download URL tanda tangan khusus penawaran (`quotations/{docId}/esign.webp`) |
@@ -221,6 +222,7 @@ const expiresAt = admin.firestore.Timestamp.fromMillis(
 | `contactInfo` | `string` | ❌ | Kontak telepon / email |
 | `logoUrl` | `string` | ❌ | Tokenized download URL logo perusahaan |
 | `esignUrl` | `string` | ❌ | Tokenized download URL tanda tangan digital otoritas |
+| `termsAndConditions` | `string[]` | ❌ | Daftar poin default *Keterangan / S&K* pada PDF penawaran (maks 20 poin, @500 karakter; fallback 3 poin default sistem) |
 | `updatedAt` | `string` | ✅ | ISO 8601 UTC |
 
 > **ATURAN AKSES:**
@@ -396,12 +398,13 @@ Step 7: Increment accessCount (FieldValue.increment(1)) — fire and forget
       "showEmailOnPdf": true,
       "showPhoneOnPdf": true
     },
-    "items":           [],
-    "openingRemarks":  "string",
-    "closingRemarks":  "string",
-    "signatoryName":   "string",
-    "signatoryRole":   "Sales Team",
-    "esignUrl":        "string"
+    "items":              [],
+    "openingRemarks":     "string",
+    "closingRemarks":     "string",
+    "termsAndConditions": ["string"],
+    "signatoryName":      "string",
+    "signatoryRole":      "Sales Team",
+    "esignUrl":           "string"
   },
   "link": {
     "expiresAt":   "2026-06-25T05:43:06.000Z",
@@ -759,7 +762,7 @@ Arsitektur pratinjau dan ekspor dokumen penawaran (`A4QuotationSheet.tsx`, `quot
      - `standard` (1–6 item normal, padding & tipografi lega)
      - `compact` (7–12 item normal, spasi & margin seimbang)
      - `dense` (13–15 item normal, tetap terbaca jelas minimal `9px–10px`)
-   - Prioritas mutlak: pilih tier pertama di mana estimasi tinggi total (header, intro band penerima + total, opening remarks, tabel item beserta diskon item, ringkasan S&K + total, closing remarks, eSign, dan footer) muat pada 1 halaman (`<= A4_HEIGHT_PX - SAFETY_BUFFER_PX`).
+   - Prioritas mutlak: pilih tier pertama di mana estimasi tinggi total (header, intro band penerima + total, opening remarks, tabel item beserta diskon item, ringkasan S&K dinamis via `resolveTermsAndConditions()` + total, closing remarks, eSign, dan footer) muat pada 1 halaman (`<= A4_HEIGHT_PX - SAFETY_BUFFER_PX`). Urutan prioritas resolusi S&K adalah: `quotation.termsAndConditions` (kustom transaksi) → `settings.termsAndConditions` (default di Pengaturan Branding) → 3 poin fallback sistem.
    - **Real-DOM Overflow Guard (`A4QuotationSheet.tsx`)**: Pada layout 1 halaman, `useLayoutEffect` mengukur `scrollHeight` aktual di DOM; jika `scrollHeight > 1123`, komponen otomatis menurunkan kepadatan ke tier berikutnya via `getNextTighterDensity()` untuk menjamin nol pemotongan teks pada kasus baris panjang.
    - **Balanced Multi-Page Overflow**: Jika bahkan mode `dense` melebihi 1 halaman, dokumen dipaginasi memakai tier `compact` dengan header lanjutan ringkas, `<thead>` berulang pada tiap halaman, dan penyeimbangan ulang hingga 4 item akhir agar ringkasan S&K dan tanda tangan tidak berdiri terisolasi di halaman terakhir.
 2. **Executive A4 Visual & `html2canvas` Safety Rules (`A4QuotationSheet.module.css`)**:
@@ -1064,3 +1067,10 @@ await batch.commit();
 - **Data Contract & Blueprint Synchronization**:
   - Memutakhirkan `business-logic.md` hingga mencakup seluruh field riil produksi (`quotationNumber`, `quotationDate`, `signatoryName`, `signatoryRole`, `esignUrl`, `showEmailOnPdf`, `showPhoneOnPdf`, koleksi transaksional `counters`, serta §6.6 PDF Engine).
   - Mengompilasi ulang seluruh 5 diagram interaktif Archify (`architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`) dan menyelaraskan semua 5 tab `SystemArchitecture.tsx` (`v1.7.0 Living Spec`) dengan rule & logic terbaru (v1.6.0 DevSecOps + v1.7.0 PDF Engine).
+
+### v1.7.1 — Customizable Keterangan / S&K (Settings Default + Per-Quotation Override) (11 Desember 2026)
+- **Backend & Data Contract (`settings.ts`, `quotations.ts`, `verifyLink.ts`)**:
+  - Menambahkan field `termsAndConditions` (`string[]`, maks 20 poin × 500 karakter) ke skema `settings/global` dan dokumen `quotations`, lengkap dengan sanitasi trim/filter dan fallback otomatis 3 poin default untuk data lama.
+- **UI Settings & Form Transaksi (`Settings.tsx`, `QuotationForm.tsx`, `A4QuotationSheet.tsx`)**:
+  - Menambahkan editor daftar *Keterangan / S&K Default (PDF)* pada **Pengaturan Branding** (`/internal/settings`) beserta tombol `+ Tambah Poin`, hapus baris, dan `Reset Default`.
+  - Menambahkan editor *Keterangan / S&K (PDF — Transaksi Ini)* pada form buat/edit penawaran dengan tombol `Gunakan Default Setting`, serta integrasi kalkulasi tinggi dinamis pada `quotationPagination.ts` dan pratinjau A4 Admin/Customer.

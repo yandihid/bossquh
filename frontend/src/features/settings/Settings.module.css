@@ -311,3 +311,91 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* Keterangan / S&K Editor */
+.termsSection {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--surface-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.termsListEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.termsRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.termsIndex {
+  min-width: 22px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.termsDeleteBtn {
+  width: 34px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.termsDeleteBtn:hover:not(:disabled) {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  background: var(--accent-red-dim);
+}
+
+.termsDeleteBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.termsActionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.termsSecondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.termsSecondaryBtn:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--stability-blue);
+}
+
+.termsSecondaryBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

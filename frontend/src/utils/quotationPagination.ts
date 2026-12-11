@@ -20,6 +20,29 @@ export interface PaginatableItem {
   subtotalAfterDiscount: number;
 }
 
+export const DEFAULT_TERMS_AND_CONDITIONS: readonly string[] = [
+  'Harga yang tercantum sudah merupakan harga net.',
+  'Pembayaran dilakukan selambat-lambatnya 14 hari kerja.',
+  'Penawaran ini berlaku sesuai dengan tanggal validitas di atas.',
+];
+
+/**
+ * Resolve the effective Keterangan / S&K list using priority:
+ * 1) non-empty quotation override -> 2) non-empty global settings -> 3) system defaults.
+ */
+export function resolveTermsAndConditions(
+  quotationTerms?: string[],
+  settingsTerms?: string[]
+): string[] {
+  const cleanQuote = (quotationTerms ?? []).map((t) => t.trim()).filter(Boolean);
+  if (cleanQuote.length > 0) return cleanQuote;
+
+  const cleanSettings = (settingsTerms ?? []).map((t) => t.trim()).filter(Boolean);
+  if (cleanSettings.length > 0) return cleanSettings;
+
+  return [...DEFAULT_TERMS_AND_CONDITIONS];
+}
+
 export interface PaginatableQuotation {
   docId?: string;
   quotationNumber?: string;
@@ -29,6 +52,7 @@ export interface PaginatableQuotation {
   globalDiscountValue?: number;
   openingRemarks?: string;
   closingRemarks?: string;
+  termsAndConditions?: string[];
   esignUrl?: string;
   _denormalized?: {
     customerName?: string;
@@ -82,6 +106,11 @@ interface DensityMetrics {
   itemSpecMarginTopPx: number;
   itemDiscountExtraPx: number;
   summaryBasePx: number;
+  termsChromePx: number;
+  termsLinePx: number;
+  termsCharsPerLine: number;
+  termsItemGapPx: number;
+  pricingBasePx: number;
   summaryGlobalDiscountExtraPx: number;
   summaryMarginBottomPx: number;
   signatureWithEsignPx: number;
@@ -110,6 +139,11 @@ const DENSITY_METRICS: Record<SheetDensity, DensityMetrics> = {
     itemSpecMarginTopPx: 3,
     itemDiscountExtraPx: 14,
     summaryBasePx: 98,
+    termsChromePx: 42,
+    termsLinePx: 14.5,
+    termsCharsPerLine: 46,
+    termsItemGapPx: 3,
+    pricingBasePx: 76,
     summaryGlobalDiscountExtraPx: 18,
     summaryMarginBottomPx: 14,
     signatureWithEsignPx: 128,
@@ -136,6 +170,11 @@ const DENSITY_METRICS: Record<SheetDensity, DensityMetrics> = {
     itemSpecMarginTopPx: 2,
     itemDiscountExtraPx: 13,
     summaryBasePx: 88,
+    termsChromePx: 34,
+    termsLinePx: 13,
+    termsCharsPerLine: 50,
+    termsItemGapPx: 3,
+    pricingBasePx: 66,
     summaryGlobalDiscountExtraPx: 16,
     summaryMarginBottomPx: 10,
     signatureWithEsignPx: 108,
@@ -162,6 +201,11 @@ const DENSITY_METRICS: Record<SheetDensity, DensityMetrics> = {
     itemSpecMarginTopPx: 2,
     itemDiscountExtraPx: 12,
     summaryBasePx: 80,
+    termsChromePx: 30,
+    termsLinePx: 12,
+    termsCharsPerLine: 54,
+    termsItemGapPx: 3,
+    pricingBasePx: 58,
     summaryGlobalDiscountExtraPx: 15,
     summaryMarginBottomPx: 8,
     signatureWithEsignPx: 94,
@@ -217,18 +261,32 @@ function hasGlobalDiscount(quotation: PaginatableQuotation): boolean {
   return dtype !== 'NONE' && dval > 0;
 }
 
+function estimateTermsHeight(terms: string[], metrics: DensityMetrics): number {
+  const itemsHeight = terms.reduce((sum, term) => {
+    const lines = Math.max(1, estimateWrappedLines(term, metrics.termsCharsPerLine));
+    return sum + lines * metrics.termsLinePx + metrics.termsItemGapPx;
+  }, 0);
+  return Math.ceil(metrics.termsChromePx + itemsHeight);
+}
+
 function estimateSummaryAndClosingHeight(
   quotation: PaginatableQuotation,
-  metrics: DensityMetrics
+  metrics: DensityMetrics,
+  settingsTerms?: string[]
 ): number {
   const closingText = quotation.closingRemarks ?? DEFAULT_CLOSING;
   const closingHeight =
     estimateRemarksHeight(closingText, metrics.remarksLinePx, metrics.remarksCharsPerLine) +
     (closingText.trim() ? metrics.closingMarginTopPx + metrics.closingMarginBottomPx : 0);
 
+  const activeTerms = resolveTermsAndConditions(quotation.termsAndConditions, settingsTerms);
+  const termsHeight = estimateTermsHeight(activeTerms, metrics);
+  const pricingHeight =
+    metrics.pricingBasePx +
+    (hasGlobalDiscount(quotation) ? metrics.summaryGlobalDiscountExtraPx : 0);
+
   const summaryHeight =
-    metrics.summaryBasePx +
-    (hasGlobalDiscount(quotation) ? metrics.summaryGlobalDiscountExtraPx : 0) +
+    Math.max(metrics.summaryBasePx, termsHeight, pricingHeight) +
     metrics.summaryMarginBottomPx;
 
   const signatureHeight = metrics.signatureWithEsignPx;
@@ -250,7 +308,8 @@ function estimatePage1ChromeHeight(
 
 function estimateSinglePageHeight(
   quotation: PaginatableQuotation,
-  density: SheetDensity
+  density: SheetDensity,
+  settingsTerms?: string[]
 ): number {
   const metrics = DENSITY_METRICS[density];
   const items = quotation.items ?? [];
@@ -265,7 +324,7 @@ function estimateSinglePageHeight(
     metrics.tableHeaderPx +
     itemsHeight +
     metrics.tableMarginBottomPx +
-    estimateSummaryAndClosingHeight(quotation, metrics) +
+    estimateSummaryAndClosingHeight(quotation, metrics, settingsTerms) +
     metrics.footerReservedPx
   );
 }
@@ -282,13 +341,16 @@ export function getNextTighterDensity(density: SheetDensity): SheetDensity | nul
  * content onto 1 proportional page, falling back to balanced multi-page
  * pagination only when even dense formatting exceeds a single A4 sheet.
  */
-export function computeQuotationLayout(quotation: PaginatableQuotation): QuotationLayoutPlan {
+export function computeQuotationLayout(
+  quotation: PaginatableQuotation,
+  settingsTerms?: string[]
+): QuotationLayoutPlan {
   const items = quotation.items ?? [];
   const indexedItems: PaginatedQuotationItem[] = items.map((item, index) => ({ index, item }));
 
   const singlePageTiers: SheetDensity[] = ['standard', 'compact', 'dense'];
   for (const density of singlePageTiers) {
-    if (estimateSinglePageHeight(quotation, density) <= A4_HEIGHT_PX - SAFETY_BUFFER_PX) {
+    if (estimateSinglePageHeight(quotation, density, settingsTerms) <= A4_HEIGHT_PX - SAFETY_BUFFER_PX) {
       return {
         density,
         pageCount: 1,
@@ -324,7 +386,7 @@ export function computeQuotationLayout(quotation: PaginatableQuotation): Quotati
     metrics.tableHeaderPx -
     metrics.tableMarginBottomPx;
 
-  const tailHeight = estimateSummaryAndClosingHeight(quotation, metrics);
+  const tailHeight = estimateSummaryAndClosingHeight(quotation, metrics, settingsTerms);
 
   const rawPages: Array<{ items: PaginatedQuotationItem[]; usedTableHeight: number; budget: number }> = [];
   let cursor = 0;

@@ -347,7 +347,7 @@ export default function CustomerQuotationView() {
 
   const { quotation } = quotationData;
   const { _denormalized: d, status: qStatus, validUntil, docId, amount } = quotation;
-  const layoutPageCount = computeQuotationLayout(quotation).pageCount;
+  const layoutPageCount = computeQuotationLayout(quotation, quotationData.settings?.termsAndConditions).pageCount;
 
 
   return (

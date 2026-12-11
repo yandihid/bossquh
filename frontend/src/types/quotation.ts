@@ -85,6 +85,7 @@ export interface Quotation {
   notes?:              string;   // Internal notes only
   openingRemarks?:     string;
   closingRemarks?:     string;
+  termsAndConditions?: string[];
   signatoryName?:      string;
   signatoryRole?:      string;
   esignUrl?:           string;
@@ -130,6 +131,7 @@ export interface CreateQuotationDTO {
   notes?:              string;
   openingRemarks?:     string;
   closingRemarks?:     string;
+  termsAndConditions?: string[];
   signatoryName?:      string;
   signatoryRole?:      string;
   esignUrl?:           string;
@@ -149,6 +151,7 @@ export interface UpdateQuotationDTO {
   notes?:               string;
   openingRemarks?:      string;
   closingRemarks?:      string;
+  termsAndConditions?:  string[];
   signatoryName?:       string;
   signatoryRole?:       string;
   esignUrl?:            string;
@@ -172,11 +175,12 @@ export interface CompanySettings {
   contactInfo: string;
   logoUrl: string;
   esignUrl: string;
+  termsAndConditions?: string[];
 }
 
 export interface VerifyLinkResponse {
   status:    'VALID';
-  quotation: Pick<Quotation, 'docId' | 'quotationNumber' | 'amount' | 'validUntil' | 'quotationDate' | 'status' | '_denormalized' | 'items' | 'openingRemarks' | 'closingRemarks' | 'signatoryName' | 'signatoryRole' | 'esignUrl'>;
+  quotation: Pick<Quotation, 'docId' | 'quotationNumber' | 'amount' | 'validUntil' | 'quotationDate' | 'status' | '_denormalized' | 'items' | 'openingRemarks' | 'closingRemarks' | 'termsAndConditions' | 'signatoryName' | 'signatoryRole' | 'esignUrl'>;
   link: {
     expiresAt:   string;
     accessCount: number;

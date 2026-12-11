@@ -27,6 +27,7 @@ const createQuotationSchema = z.object({
   globalDiscountValue: z.number().nonnegative(),
   openingRemarks: z.string().max(2000).optional(),
   closingRemarks: z.string().max(2000).optional(),
+  termsAndConditions: z.array(z.string().max(500)).max(20).optional(),
   signatoryName: z.string().max(200).optional(),
   signatoryRole: z.string().max(200).optional(),
   esignBase64: z.string().optional().or(z.literal('')),
@@ -110,6 +111,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     globalDiscountValue,
     openingRemarks,
     closingRemarks,
+    termsAndConditions,
     signatoryName,
     signatoryRole,
     esignBase64,
@@ -181,6 +183,8 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       finalEsignUrl = `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(filePath)}?alt=media&token=${downloadToken}`;
     }
 
+    const cleanedTerms = termsAndConditions?.map((t) => t.trim()).filter(Boolean);
+
     const quotationDoc = {
       docId,
       quotationNumber,
@@ -207,6 +211,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       notes,
       openingRemarks,
       closingRemarks,
+      ...(cleanedTerms && cleanedTerms.length > 0 ? { termsAndConditions: cleanedTerms } : {}),
       signatoryName: signatoryName || '',
       signatoryRole: signatoryRole || '',
       esignUrl: finalEsignUrl,
@@ -309,6 +314,9 @@ router.put('/:id', async (req: Request, res: Response): Promise<void> => {
     if (parseResult.data.status !== undefined) updateData.status = parseResult.data.status;
     if (parseResult.data.openingRemarks !== undefined) updateData.openingRemarks = parseResult.data.openingRemarks;
     if (parseResult.data.closingRemarks !== undefined) updateData.closingRemarks = parseResult.data.closingRemarks;
+    if (parseResult.data.termsAndConditions !== undefined) {
+      updateData.termsAndConditions = parseResult.data.termsAndConditions.map((t) => t.trim()).filter(Boolean);
+    }
     if (parseResult.data.signatoryName !== undefined) updateData.signatoryName = parseResult.data.signatoryName;
     if (parseResult.data.signatoryRole !== undefined) updateData.signatoryRole = parseResult.data.signatoryRole;
 

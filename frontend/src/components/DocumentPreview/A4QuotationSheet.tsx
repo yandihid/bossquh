@@ -8,6 +8,7 @@ import {
   A4_HEIGHT_PX,
   computeQuotationLayout,
   getNextTighterDensity,
+  resolveTermsAndConditions,
   type SheetDensity,
 } from '../../utils/quotationPagination';
 import type { CompanySettings } from '../../types/quotation';
@@ -26,6 +27,7 @@ interface A4QuotationSheetProps {
     quotationDate?: string;
     openingRemarks?: string;
     closingRemarks?: string;
+    termsAndConditions?: string[];
     signatoryName?: string;
     signatoryRole?: string;
     esignUrl?: string;
@@ -154,7 +156,15 @@ export function A4QuotationSheet({ quotation, settings: propSettings }: A4Quotat
   }
   const compactContactLine = contactParts.join(' \u2022 ');
 
-  const layoutPlan = useMemo(() => computeQuotationLayout(quotation), [quotation]);
+  const activeTerms = useMemo(
+    () => resolveTermsAndConditions(quotation.termsAndConditions, settings?.termsAndConditions),
+    [quotation.termsAndConditions, settings?.termsAndConditions]
+  );
+
+  const layoutPlan = useMemo(
+    () => computeQuotationLayout(quotation, settings?.termsAndConditions),
+    [quotation, settings?.termsAndConditions]
+  );
   const [densityOverride, setDensityOverride] = useState<{
     key: A4QuotationSheetProps['quotation'];
     density: SheetDensity;
@@ -347,18 +357,12 @@ export function A4QuotationSheet({ quotation, settings: propSettings }: A4Quotat
               <div className={styles.termsBox}>
                 <h4 className={styles.termsTitle}>Keterangan / S&amp;K</h4>
                 <div className={styles.termsList}>
-                  <div className={styles.termsItem}>
-                    <span className={styles.termsNum}>1.</span>
-                    <span className={styles.termsText}>Harga yang tercantum sudah merupakan harga net.</span>
-                  </div>
-                  <div className={styles.termsItem}>
-                    <span className={styles.termsNum}>2.</span>
-                    <span className={styles.termsText}>Pembayaran dilakukan selambat-lambatnya 14 hari kerja.</span>
-                  </div>
-                  <div className={styles.termsItem}>
-                    <span className={styles.termsNum}>3.</span>
-                    <span className={styles.termsText}>Penawaran ini berlaku sesuai dengan tanggal validitas di atas.</span>
-                  </div>
+                  {activeTerms.map((term, termIdx) => (
+                    <div key={termIdx} className={styles.termsItem}>
+                      <span className={styles.termsNum}>{termIdx + 1}.</span>
+                      <span className={styles.termsText}>{term}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 

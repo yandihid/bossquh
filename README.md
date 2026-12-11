@@ -1,6 +1,6 @@
 # Bossquh CRM — Product Requirements Document (PRD) & Design System
 
-> **Single Source of Truth** · Version 1.7.0 · Last Updated: 2026-12-11
+> **Single Source of Truth** · Version 1.7.1 · Last Updated: 2026-12-11
 > **Google Cloud Project:** `bossquh` · **Owner:** yandih.id@gmail.com
 > **Stack:** React 19 · Zustand · Firebase Hosting · Node.js Cloud Run · Firestore · Archify Engine
 
@@ -651,3 +651,8 @@ Pembaruan menyeluruh pada mesin pratinjau & ekspor PDF penawaran serta penyelara
 - **Business Logic & Blueprint Synchronization**:
   - Memutakhirkan `business-logic.md` dan `README.md` ke **v1.7.0**, melengkapi spesifikasi field `quotationNumber` (transaksional `counters/quotations_YYYYMM`), `quotationDate`, `signatoryName`/`signatoryRole`, `esignUrl`, `showEmailOnPdf`/`showPhoneOnPdf`, serta aturan mesin PDF §6.6.
   - Memperbarui dan mengompilasi ulang seluruh 5 diagram Archify (`architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`) beserta 5 tab detail teknis pada `SystemArchitecture.tsx` (`v1.7.0 Living Spec`) agar mencerminkan proteksi keamanan v1.6.0 dan mesin PDF v1.7.0.
+
+### v1.7.1 — Customizable Keterangan / S&K (Settings Default + Per-Quotation Override) (11 Desember 2026)
+- **Pengaturan Default Global (`Settings.tsx`, `PUT /settings`)**: Menambahkan editor poin *Keterangan / S&K Default (PDF)* pada halaman **Pengaturan Branding** (`/internal/settings`) untuk mengelola daftar syarat & ketentuan standar perusahaan (maks 20 poin × 500 karakter, lengkap dengan `+ Tambah Poin` & `Reset Default`).
+- **Kustomisasi Per-Transaksi (`QuotationForm.tsx`, `POST/PUT /quotations`)**: Menambahkan editor *Keterangan / S&K (PDF — Transaksi Ini)* langsung di formulir Buat/Edit Penawaran yang otomatis terisi dari default Pengaturan Branding dan dapat disesuaikan per transaksi (dengan tombol `Gunakan Default Setting`).
+- **PDF Engine & API Sync (`quotationPagination.ts`, `A4QuotationSheet.tsx`, `verifyLink.ts`)**: Menerapkan resolusi prioritas berjenjang (*transaksi → settings → fallback sistem*), estimasi tinggi `.termsBox` dinamis pada paginasi A4, dan sinkronisasi penuh ke portal customer `/q/:token`.

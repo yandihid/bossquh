@@ -289,4 +289,39 @@ describe('Business Logic & Program Rules Verification', () => {
       assert.ok(Date.parse(health.timestamp) > 0);
     });
   });
+
+  describe('Keterangan / S&K (termsAndConditions) Validation & Resolution', () => {
+    const DEFAULT_TERMS = [
+      'Harga yang tercantum sudah merupakan harga net.',
+      'Pembayaran dilakukan selambat-lambatnya 14 hari kerja.',
+      'Penawaran ini berlaku sesuai dengan tanggal validitas di atas.',
+    ];
+    const termsSchema = z.array(z.string().max(500)).max(20).optional();
+
+    function resolveTerms(quotationTerms?: string[], settingsTerms?: string[]): string[] {
+      const cleanQuote = (quotationTerms ?? []).map((t) => t.trim()).filter(Boolean);
+      if (cleanQuote.length > 0) return cleanQuote;
+      const cleanSettings = (settingsTerms ?? []).map((t) => t.trim()).filter(Boolean);
+      if (cleanSettings.length > 0) return cleanSettings;
+      return [...DEFAULT_TERMS];
+    }
+
+    it('validates max 20 items and max 500 characters per item', () => {
+      assert.equal(termsSchema.safeParse(['Point 1', 'Point 2']).success, true);
+      assert.equal(termsSchema.safeParse(Array.from({ length: 21 }, (_, i) => `Poin ${i}`)).success, false);
+      assert.equal(termsSchema.safeParse(['x'.repeat(501)]).success, false);
+    });
+
+    it('resolves priority: quotation override > global settings > system default', () => {
+      assert.deepEqual(
+        resolveTerms(['Custom PO 30 hari', '  '], ['Settings default']),
+        ['Custom PO 30 hari']
+      );
+      assert.deepEqual(
+        resolveTerms([], ['DP 50%, pelunasan saat kirim']),
+        ['DP 50%, pelunasan saat kirim']
+      );
+      assert.deepEqual(resolveTerms(undefined, []), DEFAULT_TERMS);
+    });
+  });
 });
