@@ -13,6 +13,7 @@ import { useCountdown }          from '../../hooks/useCountdown';
 import { A4QuotationSheet }     from '../../components/DocumentPreview/A4QuotationSheet';
 import { CustomerActionPanel }  from './CustomerActionPanel';
 import { downloadQuotationPDF } from '../../utils/pdfGenerator';
+import { computeQuotationLayout } from '../../utils/quotationPagination';
 
 
 import styles from './CustomerQuotationView.module.css';
@@ -346,6 +347,7 @@ export default function CustomerQuotationView() {
 
   const { quotation } = quotationData;
   const { _denormalized: d, status: qStatus, validUntil, docId, amount } = quotation;
+  const layoutPageCount = computeQuotationLayout(quotation).pageCount;
 
 
   return (
@@ -376,7 +378,7 @@ export default function CustomerQuotationView() {
                 className={styles.documentScaleWrap}
                 style={{
                   '--scale-factor': scale,
-                  height: `calc(1123px * ${(quotation.items && quotation.items.length > 3) ? 2 : 1} * var(--scale-factor, 1) + ${20 * (((quotation.items && quotation.items.length > 3) ? 2 : 1) - 1)}px * var(--scale-factor, 1))`
+                  height: `calc(1123px * ${layoutPageCount} * var(--scale-factor, 1) + ${20 * Math.max(0, layoutPageCount - 1)}px * var(--scale-factor, 1))`
                 } as React.CSSProperties}
               >
                 <div>

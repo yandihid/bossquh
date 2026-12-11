@@ -1,6 +1,6 @@
 # Bossquh CRM — Product Requirements Document (PRD) & Design System
 
-> **Single Source of Truth** · Version 1.6.0 · Last Updated: 2026-10-22
+> **Single Source of Truth** · Version 1.7.0 · Last Updated: 2026-12-11
 > **Google Cloud Project:** `bossquh` · **Owner:** yandih.id@gmail.com
 > **Stack:** React 19 · Zustand · Firebase Hosting · Node.js Cloud Run · Firestore · Archify Engine
 
@@ -33,6 +33,8 @@
 - [x] UI/UX Pro Max Skill diterapkan: WCAG AA, mobile-first, cursor-pointer, hover states, support Dark/Light Mode
 - [x] FinOps: Cloud Run min=0, max=2 instances
 - [x] Modul Sistem & Arsitektur interaktif (`/internal/architecture`) dengan 5 mode visualisasi diagram Archify (Architecture, Workflow, Sequence, Dataflow, Lifecycle)
+- [x] DevSecOps Defense-in-Depth (`node:22.23.4-alpine`, `brotliShield`, `payloadSizeGuard`, `safeUrl`/`safeHttp`/`safePath`, CSPRNG `cryptoEntropy`)
+- [x] Adaptive Single-Page A4 PDF Engine (`standard`/`compact`/`dense` density tiers, real-DOM overflow guard, balanced multi-page fallback, 2× PNG export)
 
 ---
 
@@ -238,9 +240,12 @@ frontend/src/
 ├── assets/              # Gambar, font, ikon, SVG statis
 ├── components/          # UI atoms/molecules reusable lintas fitur
 │   ├── AdvancedDataTable/
+│   ├── Discussion/
+│   ├── DocumentPreview/     # A4QuotationSheet (adaptive 1-page & multi-page preview)
 │   ├── GenerateLinkModal/
 │   ├── QuotationForm/
-│   └── StatusPill/
+│   ├── StatusPill/
+│   └── ThemeToggle/
 ├── layout/              # App shell — navigasi & chrome persistent
 │   ├── AppShell.tsx     # Grid layout: Sidebar + Header + content
 │   ├── AppShell.module.css
@@ -249,35 +254,43 @@ frontend/src/
 │   ├── Header.tsx       # Top bar: breadcrumb, user avatar, datetime
 │   └── Header.module.css
 ├── pages/               # Route-level components (thin orchestration)
-│   ├── CustomerQuotationView/   # Public: /q/:token
-│   └── NotFound/
+│   └── CustomerQuotationView/   # Public: /q/:token
 ├── features/            # Domain modules (self-contained)
-│   └── quotation-management/
-│       ├── components/
-│       │   ├── KPICard/         # Reusable KPI metric card
-│       │   └── QuotationTable/  # Feature-specific table wrapper
-│       ├── QuotationDashboard.tsx
-│       ├── QuotationDashboard.module.css
-│       ├── QuotationDetail.tsx
-│       └── QuotationDetail.module.css
+│   ├── master-data/             # CustomerList & UserList
+│   ├── quotation-management/
+│   │   ├── components/
+│   │   │   ├── KPICard/         # Reusable KPI metric card
+│   │   │   └── QuotationTable/  # Feature-specific table wrapper
+│   │   ├── QuotationDashboard.tsx
+│   │   ├── QuotationDashboard.module.css
+│   │   ├── QuotationDetail.tsx
+│   │   └── QuotationDetail.module.css
+│   ├── settings/                # Company Branding, Logo & eSign
+│   └── system-architecture/     # Interactive Blueprint Viewer (/internal/architecture)
 ├── hooks/               # Custom React Hooks
 │   ├── useQuotationStats.ts   # Memoized KPI computation
 │   ├── useDebounce.ts         # Search debounce
 │   └── useCountdown.ts        # Real-time countdown timer
 ├── context/             # React Context (component-scope state)
-│   └── AuthContext.tsx        # Firebase Auth provider + hook
+│   ├── AuthContext.tsx        # Firebase Auth provider + hook
+│   └── ThemeContext.tsx
 ├── store/               # Zustand stores (global persistent state)
-│   └── quotationStore.ts      # 1-hour TTL cache store
+│   ├── customerStore.ts
+│   ├── quotationStore.ts      # 1-hour TTL cache store
+│   ├── settingsStore.ts
+│   └── userStore.ts
 ├── services/            # API + Firebase integration layer
 │   ├── firebase.ts            # Firebase client SDK init
 │   ├── api.ts                 # Axios + auto-auth interceptor
 │   └── quotationService.ts    # Firestore direct reads
 ├── utils/               # Pure utility functions (zero side effects)
+│   ├── calculators.ts         # Integer-safe item & global discount calculation
+│   ├── constants.ts           # Magic numbers, labels, enums map
 │   ├── formatters.ts          # IDR, date, countdown, truncate
-│   ├── validators.ts          # Input validation helpers
-│   └── constants.ts           # Magic numbers, labels, enums map
+│   ├── pdfGenerator.ts        # Unscaled 2x PNG capture & jsPDF A4 export
+│   └── quotationPagination.ts # 3-tier adaptive density & page-break engine
 ├── types/               # TypeScript interfaces (data contracts)
-│   └── quotation.ts           # Quotation, Note, Link, DTOs
+│   └── quotation.ts           # Quotation, Note, Link, CompanySettings, DTOs
 └── styles/              # Global CSS only
     └── globals.css            # Design tokens + reset + utilities
 ```
@@ -289,7 +302,12 @@ frontend/src/
 | `/` | → redirect `/internal` | Required | — |
 | `/internal` | `features/quotation-management/QuotationDashboard` | Required | Main |
 | `/internal/new` | `components/QuotationForm` | Required | Main |
+| `/internal/customers` | `features/master-data/CustomerList` | Required | Lazy |
+| `/internal/users` | `features/master-data/UserList` | Required | Lazy |
+| `/internal/settings` | `features/settings/Settings` | Required | Lazy |
+| `/internal/architecture` | `features/system-architecture/SystemArchitecture` | Required | Lazy |
 | `/internal/:id` | `features/quotation-management/QuotationDetail` | Required | Main |
+| `/internal/:id/edit` | `features/quotation-management/QuotationDetail` + `QuotationForm` | Required | Main |
 | `/q/:token` | `pages/CustomerQuotationView` | None | Lazy |
 | `*` | → redirect `/internal` | — | — |
 
@@ -622,3 +640,14 @@ Audit dan remediasi keamanan komprehensif tingkat enterprise untuk menambal gelo
 - **Automated Verification Pipeline**:
   - Menulis test suite komprehensif `backend/test/security-hardening.test.ts` berisi 20 pengujian unit keamanan otomatis.
   - Seluruh verifikasi `npm test` (47/47 tests passing), TypeScript compile (`tsc --noEmit`), ESLint, dan build berhasil 100% tanpa error (*zero errors, zero warnings*).
+
+### v1.7.0 — Adaptive Single-Page A4 PDF Engine, Blueprint v1.7.0 Sync & Documentation Update (11 Desember 2026)
+Pembaruan menyeluruh pada mesin pratinjau & ekspor PDF penawaran serta penyelarasan penuh dokumentasi & Blueprint interaktif terhadap kode produksi terkini:
+
+- **Adaptive Single-Page A4 PDF Engine (`quotationPagination.ts`, `A4QuotationSheet.tsx`, `pdfGenerator.ts`)**:
+  - **3-Tier Density Optimizer**: Menggantikan pemisahan halaman statis `items.length > 3` dengan `computeQuotationLayout()` yang menguji tingkat kepadatan `standard` → `compact` → `dense` secara berurutan agar 1–15 item normal beserta ringkasan S&K, total, penutup, eSign, dan footer muat pada **1 halaman A4 penuh** (`794×1123 px`).
+  - **Real-DOM Overflow Guard & Balanced Overflow**: Menambahkan `useLayoutEffect` untuk mendeteksi `scrollHeight > 1123` dan menurunkan kepadatan ke tier berikutnya secara otomatis. Jika melebihi kapasitas 1 halaman (misal 18+ item), paginasi membagi halaman dengan header lanjutan, `<thead>` berulang, dan penyeimbangan ulang hingga 4 item akhir.
+  - **Executive A4 Redesign & `html2canvas` Fixes**: Memperbarui tata letak A4 dengan top accent strip, kotak metadata referensi beraksen merah, blok penerima + ringkasan *Total Penawaran* sejajar, dukungan diskon per item, S&K flex-row (memperbaiki bug superscript `<ol>`), jarak aman eSign, serta `buildQuotationPDF()` dengan `requestAnimationFrame` settle, tanpa duplikasi kloning `<head>`, dan ekspor PNG 2× yang selaras di `QuotationDetail.tsx` maupun `CustomerQuotationView.tsx`.
+- **Business Logic & Blueprint Synchronization**:
+  - Memutakhirkan `business-logic.md` dan `README.md` ke **v1.7.0**, melengkapi spesifikasi field `quotationNumber` (transaksional `counters/quotations_YYYYMM`), `quotationDate`, `signatoryName`/`signatoryRole`, `esignUrl`, `showEmailOnPdf`/`showPhoneOnPdf`, serta aturan mesin PDF §6.6.
+  - Memperbarui dan mengompilasi ulang seluruh 5 diagram Archify (`architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`) beserta 5 tab detail teknis pada `SystemArchitecture.tsx` (`v1.7.0 Living Spec`) agar mencerminkan proteksi keamanan v1.6.0 dan mesin PDF v1.7.0.

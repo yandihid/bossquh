@@ -14,6 +14,7 @@ import { A4QuotationSheet }   from '../../components/DocumentPreview/A4Quotation
 import { useQuotationStore }  from '../../store/quotationStore';
 import { formatIDR, formatDate, formatRelative } from '../../utils/formatters';
 import { downloadQuotationPDF } from '../../utils/pdfGenerator';
+import { computeQuotationLayout } from '../../utils/quotationPagination';
 import { DiscussionPanel } from '../../components/Discussion/DiscussionPanel';
 import { QuotationForm } from '../../components/QuotationForm/QuotationForm';
 import styles from './QuotationDetail.module.css';
@@ -115,6 +116,7 @@ export function QuotationDetail() {
   }
 
   const q = selectedQuotation!;
+  const layoutPageCount = computeQuotationLayout(q).pageCount;
 
   return (
     <AppShell>
@@ -152,7 +154,7 @@ export function QuotationDetail() {
                 className={styles.a4ScaleWrapper}
                 style={{
                   '--scale-factor': scale,
-                  height: `calc(1123px * ${(q.items && q.items.length > 3) ? 2 : 1} * var(--scale-factor, 1) + ${20 * (((q.items && q.items.length > 3) ? 2 : 1) - 1)}px * var(--scale-factor, 1))`
+                  height: `calc(1123px * ${layoutPageCount} * var(--scale-factor, 1) + ${20 * Math.max(0, layoutPageCount - 1)}px * var(--scale-factor, 1))`
                 } as React.CSSProperties}
               >
                 <div>

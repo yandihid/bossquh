@@ -1,9 +1,9 @@
 # Business Logic & Program Rules — Bossquh CRM
 
-> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.6.0
+> **Status:** Living Document — Single Source of Truth untuk aturan logika program · **Version:** 1.7.0
 > **Google Cloud Project:** `bossquh` · **Owner:** `yandih.id@gmail.com`
 > **Wajib Dibaca:** Semua agen dan developer WAJIB membaca dokumen ini sebelum menulis kode operasional
-> **Last Updated:** 2026-10-22 (v1.6.0 DevSecOps & Defense-in-Depth Hardening)
+> **Last Updated:** 2026-12-11 (v1.7.0 Adaptive Single-Page A4 PDF Engine & Blueprint Sync)
 
 ---
 
@@ -16,18 +16,23 @@
 | Field | Type | Required | Validasi & Aturan |
 |-------|------|----------|-------------------|
 | `docId` | `string` | ✅ | Sama dengan Firestore Document ID |
+| `quotationNumber` | `string` | ✅ | Nomor urut otomatis format `Q-YYMMNNN` via transaksi koleksi `counters` (`quotations_YYYYMM`) |
 | `customerId` | `string` | ✅ | Reference ke koleksi `customers` |
 | `subtotal` | `number` | ✅ | Harus >= 0. Total seluruh `subtotalAfterDiscount` pada items |
 | `globalDiscountType` | `string` | ✅ | Enum: `PERCENTAGE` \| `FIXED` \| `NONE` |
 | `globalDiscountValue` | `number` | ✅ | Nilai diskon global (harus >= 0) |
-| `amount` | `number` | ✅ | Harus > 0. Grand Total setelah dikurangi globalDiscount. Satuan: IDR (Rupiah) |
+| `amount` | `number` | ✅ | Harus >= 0. Grand Total setelah dikurangi `globalDiscount`. Satuan: IDR (Rupiah) |
 | `validUntil` | `string` | ✅ | ISO 8601 UTC: `2026-07-01T00:00:00.000Z` |
+| `quotationDate` | `string` | ❌ | ISO 8601 UTC (dapat diedit user; default waktu server saat pembuatan) |
 | `status` | `string` | ✅ | Enum: `DRAFT` \| `SENT` \| `APPROVED` \| `REJECTED` \| `EXPIRED` |
-| `openingRemarks` | `string` | ❌ | Paragraf pembuka surat penawaran (opsional) |
-| `closingRemarks` | `string` | ❌ | Paragraf penutup surat penawaran (opsional) |
+| `openingRemarks` | `string` | ❌ | Paragraf pembuka surat penawaran (opsional, maks 2000 karakter) |
+| `closingRemarks` | `string` | ❌ | Paragraf penutup surat penawaran (opsional, maks 2000 karakter) |
+| `signatoryName` | `string` | ❌ | Nama penandatangan kustom pada dokumen penawaran |
+| `signatoryRole` | `string` | ❌ | Jabatan penandatangan kustom (default `"Sales Team"`) |
+| `esignUrl` | `string` | ❌ | Tokenized download URL tanda tangan khusus penawaran (`quotations/{docId}/esign.webp`) |
 | `_denormalized` | `object` | ✅ | Write-time denormalization (lihat §1.1.1) |
 | `items` | `array` | ❌ | Array of `QuotationItem` (lihat §1.1.2) |
-| `notes` | `string` | ❌ | Catatan internal (BUKAN customer-facing) |
+| `notes` | `string` | ❌ | Catatan internal (BUKAN customer-facing, maks 2000 karakter) |
 | `createdAt` | `string` | ✅ | ISO 8601 UTC, di-set saat dokumen dibuat |
 | `updatedAt` | `string` | ✅ | ISO 8601 UTC, diperbarui di setiap mutasi |
 | `createdBy` | `string` | ✅ | Firebase Auth UID dari internal user |
@@ -37,9 +42,12 @@
 ```json
 {
   "_denormalized": {
-    "customerName": "string — Nama lengkap customer",
-    "contactEmail": "string — Email kontak customer",
-    "company":      "string — Nama perusahaan customer"
+    "customerName":   "string — Nama lengkap customer",
+    "contactEmail":   "string — Email kontak customer",
+    "company":        "string — Nama perusahaan customer",
+    "phone":          "string — Nomor telepon customer (opsional, default \"\")",
+    "showEmailOnPdf": "boolean — Tampilkan email di A4 PDF (default true)",
+    "showPhoneOnPdf": "boolean — Tampilkan telepon di A4 PDF (default true)"
   }
 }
 ```
@@ -47,7 +55,7 @@
 > **ATURAN MUTLAK — Write-Time Denormalization:**
 > Saat membuat atau mengupdate quotation, Cloud Run API **WAJIB**:
 > 1. Fetch data customer dari koleksi `customers` menggunakan `customerId`
-> 2. Ekstrak field: `name`, `contactEmail`, `company`
+> 2. Ekstrak seluruh 6 field: `name` (`customerName`), `contactEmail`, `company`, `phone`, `showEmailOnPdf` (`!== false`), dan `showPhoneOnPdf` (`!== false`)
 > 3. Simpan ke `quotations._denormalized` pada saat penulisan
 >
 > **ANTI-PATTERN (DILARANG KERAS):**
@@ -64,7 +72,7 @@
 > ```
 >
 > **ATURAN BATCH CHUNKING (Sinkronisasi Update Customer):**
-> Ketika data profil customer di-update (`PUT /customers/:id`), Cloud Run API memperbarui field `_denormalized` pada seluruh dokumen quotation terkait. Karena Firestore membatasi maksimal 500 operasi per `WriteBatch`, operasi sinkronisasi **WAJIB dipecah (chunked) maksimal 400 dokumen per batch commit** (`CHUNK_SIZE = 400`) untuk mencegah kegagalan fatal limit batch.
+> Ketika data profil customer di-update (`PUT /customers/:id`), Cloud Run API memperbarui ke-6 field `_denormalized` pada seluruh dokumen quotation terkait. Karena Firestore membatasi maksimal 500 operasi per `WriteBatch`, operasi sinkronisasi **WAJIB dipecah (chunked) maksimal 400 dokumen per batch commit** (`CHUNK_SIZE = 400`) untuk mencegah kegagalan fatal limit batch.
 
 
 #### 1.1.2 Struktur `QuotationItem` (items array)
@@ -151,6 +159,8 @@ const expiresAt = admin.firestore.Timestamp.fromMillis(
 | `company` | `string` | ✅ | Nama perusahaan |
 | `phone` | `string` | ❌ | Nomor telepon |
 | `address` | `string` | ❌ | Alamat perusahaan |
+| `showEmailOnPdf` | `boolean` | ❌ | Default `true`. Mengontrol visibilitas email pada dokumen A4/PDF |
+| `showPhoneOnPdf` | `boolean` | ❌ | Default `true`. Mengontrol visibilitas telepon pada dokumen A4/PDF |
 | `createdAt` | `string` | ✅ | ISO 8601 UTC |
 
 > **ATURAN INTEGRITAS PENGHAPUSAN:**
@@ -216,6 +226,19 @@ const expiresAt = admin.firestore.Timestamp.fromMillis(
 > **ATURAN AKSES:**
 > - **READ:** Publik (`allow read: if true;`) agar logo dan informasi kop surat dapat dirender di `/q/:token` kustomer.
 > - **WRITE:** Diblokir untuk client (`allow write: if false;`). Hanya dapat diperbarui melalui Cloud Run API (`PUT /settings`) oleh internal user dengan role `ADMIN`.
+
+---
+
+### 1.8 Collection: `counters` (Transactional Sequence Numbering)
+
+**Document ID:** `quotations_{YYYYMM}` (contoh: `quotations_202612`)
+
+| Field | Type | Required | Aturan |
+|-------|------|----------|--------|
+| `count` | `number` | ✅ | Counter urut per bulan untuk generasi `quotationNumber` format `Q-{YY}{MM}{NNN}` |
+
+> **ATURAN ATOMISITAS PENOMORAN:**
+> Saat `POST /quotations` dijalankan, backend menggunakan `db.runTransaction()` untuk membaca dan menaikkan nilai `count` secara atomik, memastikan tidak terjadi duplikasi `quotationNumber` walaupun terdapat pembuatan quotation secara paralel. Koleksi ini diakses khusus oleh Admin SDK backend dan diblokir untuk client oleh catch-all rule Firestore.
 
 ---
 
@@ -360,21 +383,32 @@ Step 7: Increment accessCount (FieldValue.increment(1)) — fire and forget
 {
   "status": "VALID",
   "quotation": {
-    "docId":       "string",
-    "amount":      15000000,
-    "validUntil":  "2026-07-01T00:00:00.000Z",
-    "status":      "SENT",
+    "docId":           "string",
+    "quotationNumber": "Q-2612001",
+    "amount":          15000000,
+    "validUntil":      "2026-07-01T00:00:00.000Z",
+    "status":          "SENT",
     "_denormalized": {
-      "customerName": "Budi Santoso",
-      "contactEmail": "budi@company.com",
-      "company":      "PT Maju Bersama"
+      "customerName":   "Budi Santoso",
+      "contactEmail":   "budi@company.com",
+      "company":        "PT Maju Bersama",
+      "phone":          "+62811-903-973",
+      "showEmailOnPdf": true,
+      "showPhoneOnPdf": true
     },
-    "items": []
+    "items":           [],
+    "openingRemarks":  "string",
+    "closingRemarks":  "string",
+    "signatoryName":   "string",
+    "signatoryRole":   "Sales Team",
+    "esignUrl":        "string"
   },
   "link": {
     "expiresAt":   "2026-06-25T05:43:06.000Z",
     "accessCount": 3
-  }
+  },
+  "notes":    [],
+  "settings": {}
 }
 ```
 
@@ -671,14 +705,16 @@ URL: /q/:token
 
 **QuotationForm:**
 - `customerId`: required, min 1 karakter
-- `amount`: required, number, min 1000 (IDR)
-- `validUntil`: required, harus tanggal di masa depan (> today + 1 hari)
-- `items[].qty`: min 1
-- `items[].unitPrice`: min 0
-- `items[].description`: required, max 200 karakter
+- `quotationDate`: opsional saat pembuatan (default server `now`), dapat diedit admin; `validUntil` tidak boleh mendahului `quotationDate` (`validUntil >= quotationDate`)
+- `validUntil`: required; pada mode create baru wajib tanggal hari ini atau masa depan (`valDate >= today`) — pada mode edit diperbolehkan mempertahankan/memperpanjang tanggal sesuai kebutuhan
+- `items[].qty`: min 1 (`> 0` di backend)
+- `items[].unitPrice`: min 0 (`>= 0` di backend)
+- `items[].description`: required, max 200 karakter; `items[].itemDescription`: opsional, max 2000 karakter
+- `openingRemarks`, `closingRemarks`, `notes`: masing-masing maks 2000 karakter
+- `signatoryName`, `signatoryRole`: opsional, maks 200 karakter; custom eSign dikonversi ke WebP (`maxDim = 400`, maks raw upload 5MB)
 
 **Note/Message:**
-- `message`: required untuk submit, max 2000 karakter
+- `message`: required untuk submit (atau menyertakan `attachmentUrl`), max 2000 karakter
 - Tampilkan counter: `{length}/2000`
 
 ### 6.4 Aturan Display Data
@@ -691,26 +727,49 @@ URL: /q/:token
 
 ### 6.5 System Architecture & Process Visualization (`/internal/architecture`)
 
-Modul dokumentasi visual dan tata kelola sistem interaktif internal yang merender 5 mode diagram resmi menggunakan engine Archify:
+Modul dokumentasi visual dan tata kelola sistem interaktif internal (`v1.7.0 Living Spec`) yang merender 5 mode diagram resmi menggunakan engine Archify (v3.0):
 
 1. **Architecture Mode (`/diagrams/architecture.html`)**:
-   - Menampilkan 10 komponen infrastruktur inti (Staff Portal, Customer View, Firebase Hosting, Cloud Run API `bossquh-api`, Firebase Auth, Cloud Storage Capability Tokens, Firestore Quotes, Links, Collab/Messages, TTL Cleaner).
-   - Memvisualisasikan batas komputasi Zero-Trust dan isolasi layanan serverless.
+   - Menampilkan 10 komponen infrastruktur inti (Internal Staff Portal + Adaptive A4 PDF Engine, Customer View `/q/:token`, Firebase Hosting, Cloud Run API `bossquh-api` dengan `node:22.23.4-alpine` & Defense-in-Depth middleware, Firebase Auth, Cloud Storage Capability Tokens, Firestore `quotations`/`customers`/`counters`, `quotation_links`, Live Collab `messages`/`notes`, TTL Cleaner).
+   - Memvisualisasikan batas komputasi Zero-Trust, Scale-to-Zero, dan isolasi keamanan runtime & SSRF.
 2. **Workflow Mode (`/diagrams/workflow.html`)**:
-   - Memodelkan tata kelola lintas 4 swimlane: Sales Staff, Cloud Run API, Customer Recipient, dan Firestore TTL & State Guard.
-   - Menggambarkan *unmistakable happy path* mulai dari draft hingga komit persetujuan, serta jalur pengecualian (404, 409, 410).
+   - Memodelkan tata kelola lintas 4 swimlane: Internal Staff/Sales, Cloud Run API (`bossquh-api` + Defense-in-Depth Shield 415/413), Customer/Recipient, dan Firestore TTL & Integrity Guard.
+   - Menggambarkan *happy path* dari draft & penomoran transaksional `Q-YYMMNNN`, validasi 7-langkah, review A4 single-page adaptif, komit atomik `WriteBatch`, hingga penguncian status terminal (404, 409, 410).
 3. **Sequence Mode (`/diagrams/sequence.html`)**:
-   - Memetakan trace siklus validasi 7-langkah token publik (`GET /verify-link/:token`), komit atomik `WriteBatch` (`POST /customer-action/:token`), dan eksekusi background TTL auto-purge.
+   - Memetakan trace end-to-end permintaan publik `/q/:token`: middleware guard (`brotliShield`, `payloadSizeGuard`, `headerSanitizer`), siklus validasi 7-langkah token (`GET /verify-link/:token`), render A4 adaptif & ekspor PDF client-side (`buildQuotationPDF`), komit atomik `WriteBatch` (`POST /customer-action/:token`), dan background TTL auto-purge.
 4. **Dataflow Mode (`/diagrams/dataflow.html`)**:
-   - Menggambarkan perjalanan data bebas N+1 melalui *write-time denormalization*, pemecahan batch sinkronisasi profil pelanggan (`CHUNK_SIZE = 400`), dan listener realtime pesan negosiasi.
+   - Menggambarkan perjalanan data dari input form → Security & Zod Gateway → Denormalisasi, kalkulasi integer-safe, & transaksi `counters` → Firestore & Tokenized Storage → Admin Dashboard (Zustand 1h TTL) serta Adaptive A4 PDF Engine (`quotationPagination.ts` + `pdfGenerator.ts` dengan sinkronisasi `--scale-factor`).
 5. **Lifecycle Mode (`/diagrams/lifecycle.html`)**:
-   - Memodelkan mesin status dokumen penawaran: `DRAFT` → `SENT` → `APPROVED` / `REJECTED` / `EXPIRED`.
-   - Mengunci garansi immutabilitas status terminal (§2.3 Aturan #2) dan proteksi penghapusan dokumen penawaran (§2.3 Aturan #1).
+   - Memodelkan mesin status dokumen penawaran: `DRAFT` → `SENT` → `REVIEWING` ↔ `NEGOTIATING` → `APPROVED` / `REJECTED` / `EXPIRED`, serta jalur `PURGED` (khusus `DRAFT` tanpa notes/messages) beserta garansi immutabilitas status terminal (§2.3 Aturan #2) dan integritas master customer/RBAC.
 
 **Penyimpanan & Hosting Diagram:**
 - Sumber JSON kandidat tersimpan di `docs/diagrams/*.candidate.json`.
 - Output mandiri terkompilasi HTML tersimpan di `frontend/public/diagrams/*.html`.
 - Pengaturan `X-Frame-Options` pada `firebase.json` wajib disetel ke `SAMEORIGIN` untuk memungkinkan render iframe internal yang aman dari serangan clickjacking.
+
+---
+
+### 6.6 Adaptive Single-Page A4 PDF Rendering & Export Engine
+
+Arsitektur pratinjau dan ekspor dokumen penawaran (`A4QuotationSheet.tsx`, `quotationPagination.ts`, `pdfGenerator.ts`) dirancang agar memaksimalkan seluruh format penawaran menjadi **1 halaman A4 yang padat, proporsional, dan rapi** (dengan fallback multi-halaman seimbang bila item melebihi kapasitas 1 halaman):
+
+1. **Adaptive 3-Tier Density Engine (`utils/quotationPagination.ts`)**:
+   - Dimensi kanonis A4: `A4_WIDTH_PX = 794`, `A4_HEIGHT_PX = 1123`, `SAFETY_BUFFER_PX = 24`.
+   - `computeQuotationLayout()` mengevaluasi secara berurutan tiga tingkat kepadatan:
+     - `standard` (1–6 item normal, padding & tipografi lega)
+     - `compact` (7–12 item normal, spasi & margin seimbang)
+     - `dense` (13–15 item normal, tetap terbaca jelas minimal `9px–10px`)
+   - Prioritas mutlak: pilih tier pertama di mana estimasi tinggi total (header, intro band penerima + total, opening remarks, tabel item beserta diskon item, ringkasan S&K + total, closing remarks, eSign, dan footer) muat pada 1 halaman (`<= A4_HEIGHT_PX - SAFETY_BUFFER_PX`).
+   - **Real-DOM Overflow Guard (`A4QuotationSheet.tsx`)**: Pada layout 1 halaman, `useLayoutEffect` mengukur `scrollHeight` aktual di DOM; jika `scrollHeight > 1123`, komponen otomatis menurunkan kepadatan ke tier berikutnya via `getNextTighterDensity()` untuk menjamin nol pemotongan teks pada kasus baris panjang.
+   - **Balanced Multi-Page Overflow**: Jika bahkan mode `dense` melebihi 1 halaman, dokumen dipaginasi memakai tier `compact` dengan header lanjutan ringkas, `<thead>` berulang pada tiap halaman, dan penyeimbangan ulang hingga 4 item akhir agar ringkasan S&K dan tanda tangan tidak berdiri terisolasi di halaman terakhir.
+2. **Executive A4 Visual & `html2canvas` Safety Rules (`A4QuotationSheet.module.css`)**:
+   - Menggunakan tata letak terintegrasi: header strip aksen brand, metadata referensi terbingkai aksen merah, blok penerima & kotak *Total Penawaran* sejajar, tabel header gelap dengan zebra striping dan dukungan diskon per-item, kotak S&K berbasis flex-row (mencegah bug penomoran superscript `<ol>` pada `html2canvas`), kotak tanda tangan bebas margin negatif, serta footer korporat dengan nomor halaman (`Halaman X dari Y`).
+   - Menghindari `font-variant-numeric: tabular-nums` dan `font-kerning: none` di dalam area A4 agar metrik Canvas 2D `html2canvas` selaras sempurna dengan layout DOM (mencegah celah ganda atau tabrakan spasi kata).
+3. **High-DPI Unscaled PDF Pipeline (`utils/pdfGenerator.ts`)**:
+   - `buildQuotationPDF(elementId)` memaksa `--scale-factor: 1` pada wrapper pratinjau responsif, menunggu `document.fonts.ready` + 2 siklus `requestAnimationFrame`, dan mengembalikan `--scale-factor` semula dalam blok `finally`.
+   - Menangkap setiap elemen `[class*="a4Page"]` pada `scale: 2` dengan `useCORS: true`, `allowTaint: false`, serta menonaktifkan duplikasi kloning tag `<link>`/`<style>` pada `onclone` agar font tidak mengalami reload glitch.
+   - Mengekspor halaman sebagai gambar PNG beresolusi tinggi ke `jsPDF` A4 (`595.28 × 841.89 pt`) menggunakan *aspect-ratio-preserving containment*, sementara wrapper pratinjau di `QuotationDetail.tsx` dan `CustomerQuotationView.tsx` menyelaraskan tinggi kontainer langsung dari `computeQuotationLayout(...).pageCount`.
+   - Gambar logo/eSign dengan URI `data:` digunakan langsung tanpa fetch CORS ulang, sedangkan URL HTTP dikonversi ke Base64 secara aman.
 
 ---
 
@@ -996,3 +1055,12 @@ await batch.commit();
   - Mengimplementasikan `generateSecureEntropyToken` dan `generateSecureUUID` di `backend/src/utils/cryptoEntropy.ts` menggunakan CSPRNG `crypto.randomBytes()` untuk memitigasi CVE-2026-106074 (Crypto Entropy Cache).
 - **Automated Security Verification**:
   - Menyusun 20 unit test keamanan di `backend/test/security-hardening.test.ts` yang terintegrasi langsung pada `npm test` (total 47 test suites lulus 100%).
+
+### v1.7.0 — Adaptive Single-Page A4 PDF Engine, Blueprint v1.7.0 Sync & Documentation Consolidation (11 Desember 2026)
+- **Adaptive Single-Page A4 PDF Engine (`quotationPagination.ts`, `A4QuotationSheet.tsx`, `pdfGenerator.ts`)**:
+  - Menghapus batas statis `items.length > 3` yang memisahkan paragraf penutup & tanda tangan ke halaman kedua, menggantikannya dengan mesin paginasi adaptif 3-tier (`standard` → `compact` → `dense`) untuk memaksimalkan 1–15 item dalam **1 halaman A4 penuh** beserta `useLayoutEffect` real-DOM overflow guard (`scrollHeight > 1123`).
+  - Menyediakan fallback multi-halaman terstruktur (`compact`) dengan header lanjutan, `<thead>` berulang, dan penyeimbangan ulang item akhir agar ringkasan & tanda tangan tidak berdiri terpisah.
+  - Merombak desain dokumen A4 eksekutif: header strip brand, metadata berbingkai merah, blok penerima + ringkasan *Total Penawaran*, dukungan diskon per-item, footer halaman korporat, serta perbaikan bug rendering `html2canvas` (flex numbering S&K, jarak eSign tanpa margin negatif, `line-height` judul `QUOTATION`, penghapusan duplikasi kloning `<head>`, dan PNG 2× export via `buildQuotationPDF()`).
+- **Data Contract & Blueprint Synchronization**:
+  - Memutakhirkan `business-logic.md` hingga mencakup seluruh field riil produksi (`quotationNumber`, `quotationDate`, `signatoryName`, `signatoryRole`, `esignUrl`, `showEmailOnPdf`, `showPhoneOnPdf`, koleksi transaksional `counters`, serta §6.6 PDF Engine).
+  - Mengompilasi ulang seluruh 5 diagram interaktif Archify (`architecture`, `workflow`, `sequence`, `dataflow`, `lifecycle`) dan menyelaraskan semua 5 tab `SystemArchitecture.tsx` (`v1.7.0 Living Spec`) dengan rule & logic terbaru (v1.6.0 DevSecOps + v1.7.0 PDF Engine).

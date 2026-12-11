@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="generator" content="archify 3.0.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>Bossquh CRM — System Architecture Diagram</title>
+  <title>Bossquh CRM — System Architecture (v1.7.0) Diagram</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -4978,9 +4978,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="BLUEPRINT / REV 01"
            data-preset-badge-editorial="EDITORIAL / FIELD NOTE">
         <div class="pulse-dot"></div>
-        <h1>Bossquh CRM — System Architecture</h1>
+        <h1>Bossquh CRM — System Architecture (v1.7.0)</h1>
       </div>
-      <p class="subtitle">High-Level Architecture: Core Components, Zero-Trust Boundaries &amp; Serverless Infrastructure</p>
+      <p class="subtitle">High-Level Architecture: Zero-Trust Boundaries, DevSecOps Runtime Hardening &amp; Adaptive Single-Page A4 PDF Engine</p>
     </div>
 
 
@@ -4988,9 +4988,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
-      <svg viewBox="0 0 1150 632" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">Bossquh CRM — System Architecture</title>
-        <desc id="archify-diagram-description">High-Level Architecture: Core Components, Zero-Trust Boundaries &amp; Serverless Infrastructure</desc>
+      <svg viewBox="0 0 1175 632" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Bossquh CRM — System Architecture (v1.7.0)</title>
+        <desc id="archify-diagram-description">High-Level Architecture: Zero-Trust Boundaries, DevSecOps Runtime Hardening &amp; Adaptive Single-Page A4 PDF Engine</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -5014,242 +5014,242 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" x="190" y="98" width="920" height="466" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" x="200" y="98" width="935" height="466" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="1" data-composition-frame-label="Zero-Trust Compute &amp; Policy Boundary" x="400" y="110" width="200" height="274" rx="8" class="c-security-group" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="1" data-composition-frame-label="Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary" x="390.241919883871" y="110" width="254.51616023225804" height="274" rx="8" class="c-security-group" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 105 244 L 105 254 Q 105 262 113 262 L 282 262 Q 290 262 290 270 L 290 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="staff" data-edge-to="hosting" data-edge-label="HTTPS Load" data-edge-key="0" data-edge-id="staff-hosting" data-composition-points="105,244;105,262;290,262;290,280" data-composition-crossover="halo" data-composition-independent="true" d="M 105 244 L 105 254 Q 105 262 113 262 L 282 262 Q 290 262 290 270 L 290 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 110 244 L 110 254 Q 110 262 118 262 L 294.5 262 Q 302.5 262 302.5 270 L 302.5 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="staff" data-edge-to="hosting" data-edge-label="HTTPS Load" data-edge-key="0" data-edge-id="staff-hosting" data-composition-points="110,244;110,262;302.5,262;302.5,280" data-composition-crossover="halo" data-composition-independent="true" d="M 110 244 L 110 254 Q 110 262 118 262 L 294.5 262 Q 302.5 262 302.5 270 L 302.5 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 170 396.95 L 187 396.95 Q 195 396.95 195 388.95 L 195 327 Q 195 319 203 319 L 220 319" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="customer" data-edge-to="hosting" data-edge-label="HTTPS Load" data-edge-key="1" data-edge-id="customer-hosting" data-composition-points="170,396.95;195,396.95;195,319;220,319" data-composition-crossover="halo" data-composition-independent="true" d="M 170 396.95 L 187 396.95 Q 195 396.95 195 388.95 L 195 327 Q 195 319 203 319 L 220 319" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 180 396.95 L 197 396.95 Q 205 396.95 205 388.95 L 205 327 Q 205 319 213 319 L 230 319" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="customer" data-edge-to="hosting" data-edge-label="HTTPS Load" data-edge-key="1" data-edge-id="customer-hosting" data-composition-points="180,396.95;205,396.95;205,319;230,319" data-composition-crossover="halo" data-composition-independent="true" d="M 180 396.95 L 197 396.95 Q 205 396.95 205 388.95 L 205 327 Q 205 319 213 319 L 230 319" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 170 198 L 292 198 Q 300 198 300 190 L 300 180 Q 300 172 308 172 L 430 172" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="staff" data-edge-to="auth" data-edge-label="Sign-In (JWT)" data-edge-key="2" data-edge-id="staff-auth" data-composition-points="170,198;300,198;300,172;430,172" data-composition-crossover="halo" data-composition-independent="true" d="M 170 198 L 292 198 Q 300 198 300 190 L 300 180 Q 300 172 308 172 L 430 172" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 180 198 L 304.5 198 Q 312.5 198 312.5 190 L 312.5 180 Q 312.5 172 320.5 172 L 445 172" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="staff" data-edge-to="auth" data-edge-label="Sign-In (JWT)" data-edge-key="2" data-edge-id="staff-auth" data-composition-points="180,198;312.5,198;312.5,172;445,172" data-composition-crossover="halo" data-composition-independent="true" d="M 180 198 L 304.5 198 Q 312.5 198 312.5 190 L 312.5 180 Q 312.5 172 320.5 172 L 445 172" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 170 226 L 356 226 Q 364 226 364 234 L 364 317 Q 364 325 372 325 L 430 325" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="staff" data-edge-to="api" data-edge-label="Bearer Token API" data-edge-key="3" data-edge-id="staff-api" data-composition-points="170,226;364,226;364,325;430,325" data-composition-crossover="halo" data-composition-independent="true" d="M 170 226 L 356 226 Q 364 226 364 234 L 364 317 Q 364 325 372 325 L 430 325" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 180 226 L 384.5 226 Q 392.5 226 392.5 234 L 392.5 317 Q 392.5 325 400.5 325 L 445 325" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="staff" data-edge-to="api" data-edge-label="Bearer + Shield" data-edge-key="3" data-edge-id="staff-api" data-composition-points="180,226;392.5,226;392.5,325;445,325" data-composition-crossover="halo" data-composition-independent="true" d="M 180 226 L 384.5 226 Q 392.5 226 392.5 234 L 392.5 317 Q 392.5 325 400.5 325 L 445 325" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 105 380 L 105 376 Q 105 372 109 372 L 479.9 372 Q 483.9 372 483.9 368 L 483.9 364" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="customer" data-edge-to="api" data-edge-label="Capability Token" data-edge-key="4" data-edge-id="customer-api" data-composition-points="105,380;105,372;483.9,372;483.9,364" data-composition-crossover="halo" data-composition-independent="true" d="M 105 380 L 105 376 Q 105 372 109 372 L 479.9 372 Q 483.9 372 483.9 368 L 483.9 364" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 110 380 L 110 376 Q 110 372 114 372 L 497.4 372 Q 501.4 372 501.4 368 L 501.4 364" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="customer" data-edge-to="api" data-edge-label="Token + Shield" data-edge-key="4" data-edge-id="customer-api" data-composition-points="110,380;110,372;501.4,372;501.4,364" data-composition-crossover="halo" data-composition-independent="true" d="M 110 380 L 110 376 Q 110 372 114 372 L 497.4 372 Q 501.4 372 501.4 368 L 501.4 364" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 300 L 500 204" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="auth" data-edge-label="Verify Token &amp; Role" data-edge-key="5" data-edge-id="api-auth" data-composition-points="500,300;500,204" data-composition-crossover="halo" data-composition-independent="true" d="M 500 300 L 500 204" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 517.5 300 L 517.5 204" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="auth" data-edge-label="Verify Token &amp; Role" data-edge-key="5" data-edge-id="api-auth" data-composition-points="517.5,300;517.5,204" data-composition-crossover="halo" data-composition-independent="true" d="M 517.5 300 L 517.5 204" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 364 L 500 480" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="storage" data-edge-label="UUID Capability Token" data-edge-key="6" data-edge-id="api-storage" data-composition-points="500,364;500,480" data-composition-crossover="halo" d="M 500 364 L 500 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 517.5 364 L 517.5 480" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="storage" data-edge-label="UUID Capability Token" data-edge-key="6" data-edge-id="api-storage" data-composition-points="517.5,364;517.5,480" data-composition-crossover="halo" d="M 517.5 364 L 517.5 480" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 570 318 L 627 318 Q 635 318 635 310 L 635 220 Q 635 212 643 212 L 700 212" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="db_quotes" data-edge-label="Atomic Batch Write" data-edge-key="7" data-edge-id="api-quotes" data-composition-points="570,318;635,318;635,212;700,212" data-composition-crossover="halo" data-composition-independent="true" d="M 570 318 L 627 318 Q 635 318 635 310 L 635 220 Q 635 212 643 212 L 700 212" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 590 318 L 647 318 Q 655 318 655 310 L 655 220 Q 655 212 663 212 L 720 212" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="db_quotes" data-edge-label="Batch + Tx Counter" data-edge-key="7" data-edge-id="api-quotes" data-composition-points="590,318;655,318;655,212;720,212" data-composition-crossover="halo" data-composition-independent="true" d="M 590 318 L 647 318 Q 655 318 655 310 L 655 220 Q 655 212 663 212 L 720 212" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 364 L 500 380 Q 500 388 508 388 L 668 388 Q 676 388 676 380 L 676 360 Q 676 352 684 352 L 700 352" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="db_links" data-edge-label="Token Mint &amp; Check" data-edge-key="8" data-edge-id="api-links" data-composition-points="500,364;500,388;676,388;676,352;700,352" data-composition-crossover="halo" data-composition-independent="true" d="M 500 364 L 500 380 Q 500 388 508 388 L 668 388 Q 676 388 676 380 L 676 360 Q 676 352 684 352 L 700 352" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 517.5 364 L 517.5 380 Q 517.5 388 525.5 388 L 688 388 Q 696 388 696 380 L 696 360 Q 696 352 704 352 L 720 352" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="db_links" data-edge-label="CSPRNG Mint &amp; Check" data-edge-key="8" data-edge-id="api-links" data-composition-points="517.5,364;517.5,388;696,388;696,352;720,352" data-composition-crossover="halo" data-composition-independent="true" d="M 517.5 364 L 517.5 380 Q 517.5 388 525.5 388 L 688 388 Q 696 388 696 380 L 696 360 Q 696 352 704 352 L 720 352" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 950 352 L 840 352" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ttl_engine" data-edge-to="db_links" data-edge-label="Purge expiresAt" data-edge-key="9" data-edge-id="ttl-links" data-composition-points="950,352;840,352" data-composition-crossover="halo" data-composition-independent="true" d="M 950 352 L 840 352" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 970 352 L 868 352" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ttl_engine" data-edge-to="db_links" data-edge-label="Purge expiresAt" data-edge-key="9" data-edge-id="ttl-links" data-composition-points="970,352;868,352" data-composition-crossover="halo" data-composition-independent="true" d="M 970 352 L 868 352" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 105 444 L 105 540 Q 105 548 113 548 L 762 548 Q 770 548 770 540 L 770 524" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="customer" data-edge-to="db_collab" data-edge-label="Client Rules Live Chat" data-edge-key="10" data-edge-id="customer-chat" data-composition-points="105,444;105,548;770,548;770,524" data-composition-crossover="halo" data-composition-independent="true" d="M 105 444 L 105 540 Q 105 548 113 548 L 762 548 Q 770 548 770 540 L 770 524" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 180 426 L 397.29999999999995 426 Q 405.29999999999995 426 405.29999999999995 434 L 405.29999999999995 539 Q 405.29999999999995 547 413.29999999999995 547 L 688 547 Q 696 547 696 539 L 696 507 Q 696 499 704 499 L 720 499" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="customer" data-edge-to="db_collab" data-edge-label="Client Rules Live Chat" data-edge-key="10" data-edge-id="customer-chat" data-composition-points="180,426;405.29999999999995,426;405.29999999999995,547;696,547;696,499;720,499" data-composition-crossover="halo" data-composition-independent="true" d="M 180 426 L 397.29999999999995 426 Q 405.29999999999995 426 405.29999999999995 434 L 405.29999999999995 539 Q 405.29999999999995 547 413.29999999999995 547 L 688 547 Q 696 547 696 539 L 696 507 Q 696 499 704 499 L 720 499" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 570 346 L 660 346 Q 668 346 668 354 L 668 477 Q 668 485 676 485 L 700 485" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="db_collab" data-edge-label="Admin Notes &amp; Purge" data-edge-key="11" data-edge-id="api-collab" data-composition-points="570,346;668,346;668,485;700,485" data-composition-crossover="halo" data-composition-independent="true" d="M 570 346 L 660 346 Q 668 346 668 354 L 668 477 Q 668 485 676 485 L 700 485" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 590 346 L 680 346 Q 688 346 688 354 L 688 477 Q 688 485 696 485 L 720 485" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="db_collab" data-edge-label="Admin Notes &amp; Purge" data-edge-key="11" data-edge-id="api-collab" data-composition-points="590,346;688,346;688,485;720,485" data-composition-crossover="halo" data-composition-independent="true" d="M 590 346 L 680 346 Q 688 346 688 354 L 688 477 Q 688 485 696 485 L 720 485" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-staff" data-node-id="staff" data-node-label="Internal Staff" tabindex="0" role="button" aria-label="Focus Internal Staff, Admin &amp; Sales (Web SPA), Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Admin &amp; Sales (Web SPA)" data-node-context="Architecture component">
-          <title>Internal Staff · Admin &amp; Sales (Web SPA) · Architecture component</title>
-          <rect x="40" y="180" width="130" height="64" rx="6" class="c-mask"/>
-          <rect x="40" y="180" width="130" height="64" rx="6" class="c-external" stroke-width="1.5"/>
+        <g id="node-staff" data-node-id="staff" data-node-label="Internal Staff" tabindex="0" role="button" aria-label="Focus Internal Staff, Admin &amp; A4 PDF Engine, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Admin &amp; A4 PDF Engine" data-node-context="Architecture component">
+          <title>Internal Staff · Admin &amp; A4 PDF Engine · Architecture component</title>
+          <rect x="40" y="180" width="140" height="64" rx="6" class="c-mask"/>
+          <rect x="40" y="180" width="140" height="64" rx="6" class="c-external" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(46 186) scale(0.6875)">
             <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="105" y="210" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Internal Staff</text>
-        <text data-detail="context" x="105" y="226" class="t-muted" font-size="8.8" text-anchor="middle">Admin &amp; Sales (Web SPA)</text>
+          <text data-node-label="" data-detail-anchor="" x="110" y="210" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Internal Staff</text>
+        <text data-detail="context" x="110" y="226" class="t-muted" font-size="9" text-anchor="middle">Admin &amp; A4 PDF Engine</text>
         </g>
 
-        <g id="node-customer" data-node-id="customer" data-node-label="Customer" tabindex="0" role="button" aria-label="Focus Customer, Recipient (/q/:token), Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Recipient (/q/:token)" data-node-context="Architecture component">
-          <title>Customer · Recipient (/q/:token) · Architecture component</title>
-          <rect x="40" y="380" width="130" height="64" rx="6" class="c-mask"/>
-          <rect x="40" y="380" width="130" height="64" rx="6" class="c-external" stroke-width="1.5"/>
+        <g id="node-customer" data-node-id="customer" data-node-label="Customer" tabindex="0" role="button" aria-label="Focus Customer, Portal /q/:token &amp; PDF, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Portal /q/:token &amp; PDF" data-node-context="Architecture component">
+          <title>Customer · Portal /q/:token &amp; PDF · Architecture component</title>
+          <rect x="40" y="380" width="140" height="64" rx="6" class="c-mask"/>
+          <rect x="40" y="380" width="140" height="64" rx="6" class="c-external" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(46 386) scale(0.6875)">
             <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="105" y="410" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Customer</text>
-        <text data-detail="context" x="105" y="426" class="t-muted" font-size="9" text-anchor="middle">Recipient (/q/:token)</text>
+          <text data-node-label="" data-detail-anchor="" x="110" y="410" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Customer</text>
+        <text data-detail="context" x="110" y="426" class="t-muted" font-size="9" text-anchor="middle">Portal /q/:token &amp; PDF</text>
         </g>
 
         <g id="node-hosting" data-node-id="hosting" data-node-label="Firebase Hosting" tabindex="0" role="button" aria-label="Focus Firebase Hosting, Global CDN / SPA Assets, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Global CDN / SPA Assets" data-node-tag="bossquh.web.app" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
           <title>Firebase Hosting · Global CDN / SPA Assets · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · bossquh.web.app</title>
-          <rect x="220" y="280" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="220" y="280" width="140" height="64" rx="6" class="c-cloud" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(226 286) scale(0.6875)">
+          <rect x="230" y="280" width="145" height="64" rx="6" class="c-mask"/>
+          <rect x="230" y="280" width="145" height="64" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(236 286) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="290" y="310" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firebase Hosting</text>
-        <text data-detail="context" x="290" y="326" class="t-muted" font-size="9" text-anchor="middle">Global CDN / SPA Assets</text>
-        <text data-detail="fine" x="290" y="336" class="t-cloud" font-size="7" text-anchor="middle">bossquh.web.app</text>
+          <text data-node-label="" data-detail-anchor="" x="302.5" y="310" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firebase Hosting</text>
+        <text data-detail="context" x="302.5" y="326" class="t-muted" font-size="9" text-anchor="middle">Global CDN / SPA Assets</text>
+        <text data-detail="fine" x="302.5" y="336" class="t-cloud" font-size="7" text-anchor="middle">bossquh.web.app</text>
         </g>
 
-        <g id="node-auth" data-node-id="auth" data-node-label="Firebase Auth" tabindex="0" role="button" aria-label="Focus Firebase Auth, Identity &amp; Custom Claims, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute &amp; Policy Boundary" aria-pressed="false" data-node-kind="security" data-node-sublabel="Identity &amp; Custom Claims" data-node-tag="RBAC Enforced" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute &amp; Policy Boundary">
-          <title>Firebase Auth · Identity &amp; Custom Claims · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute &amp; Policy Boundary · RBAC Enforced</title>
-          <rect x="430" y="140" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="430" y="140" width="140" height="64" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(436 146) scale(0.6875)">
+        <g id="node-auth" data-node-id="auth" data-node-label="Firebase Auth" tabindex="0" role="button" aria-label="Focus Firebase Auth, Identity &amp; Custom Claims, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary" aria-pressed="false" data-node-kind="security" data-node-sublabel="Identity &amp; Custom Claims" data-node-tag="RBAC Enforced" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary">
+          <title>Firebase Auth · Identity &amp; Custom Claims · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary · RBAC Enforced</title>
+          <rect x="445" y="140" width="145" height="64" rx="6" class="c-mask"/>
+          <rect x="445" y="140" width="145" height="64" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(451 146) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="500" y="170" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firebase Auth</text>
-        <text data-detail="context" x="500" y="186" class="t-muted" font-size="9" text-anchor="middle">Identity &amp; Custom Claims</text>
-        <text data-detail="fine" x="500" y="196" class="t-security" font-size="7" text-anchor="middle">RBAC Enforced</text>
+          <text data-node-label="" data-detail-anchor="" x="517.5" y="170" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firebase Auth</text>
+        <text data-detail="context" x="517.5" y="186" class="t-muted" font-size="9" text-anchor="middle">Identity &amp; Custom Claims</text>
+        <text data-detail="fine" x="517.5" y="196" class="t-security" font-size="7" text-anchor="middle">RBAC Enforced</text>
         </g>
 
-        <g id="node-api" data-node-id="api" data-node-label="Cloud Run API" tabindex="0" role="button" aria-label="Focus Cloud Run API, bossquh-api (Express), Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute &amp; Policy Boundary" aria-pressed="false" data-node-kind="backend" data-node-sublabel="bossquh-api (Express)" data-node-tag="Scale-to-Zero" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute &amp; Policy Boundary">
-          <title>Cloud Run API · bossquh-api (Express) · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute &amp; Policy Boundary · Scale-to-Zero</title>
-          <rect x="430" y="300" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="430" y="300" width="140" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(436 306) scale(0.6875)">
+        <g id="node-api" data-node-id="api" data-node-label="Cloud Run API" tabindex="0" role="button" aria-label="Focus Cloud Run API, bossquh-api (Node 22 LTS), Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary" aria-pressed="false" data-node-kind="backend" data-node-sublabel="bossquh-api (Node 22 LTS)" data-node-tag="DevSecOps + Scale-0" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary">
+          <title>Cloud Run API · bossquh-api (Node 22 LTS) · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) › Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary · DevSecOps + Scale-0</title>
+          <rect x="445" y="300" width="145" height="64" rx="6" class="c-mask"/>
+          <rect x="445" y="300" width="145" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(451 306) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="500" y="330" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cloud Run API</text>
-        <text data-detail="context" x="500" y="346" class="t-muted" font-size="9" text-anchor="middle">bossquh-api (Express)</text>
-        <text data-detail="fine" x="500" y="356" class="t-backend" font-size="7" text-anchor="middle">Scale-to-Zero</text>
+          <text data-node-label="" data-detail-anchor="" x="517.5" y="330" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cloud Run API</text>
+        <text data-detail="context" x="517.5" y="346" class="t-muted" font-size="9" text-anchor="middle">bossquh-api (Node 22 LTS)</text>
+        <text data-detail="fine" x="517.5" y="356" class="t-backend" font-size="7" text-anchor="middle">DevSecOps + Scale-0</text>
         </g>
 
-        <g id="node-storage" data-node-id="storage" data-node-label="Cloud Storage" tabindex="0" role="button" aria-label="Focus Cloud Storage, Logos, eSign &amp; Attachments, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Logos, eSign &amp; Attachments" data-node-tag="Capability Tokens" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
-          <title>Cloud Storage · Logos, eSign &amp; Attachments · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · Capability Tokens</title>
-          <rect x="430" y="480" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="430" y="480" width="140" height="64" rx="6" class="c-cloud" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(436 486) scale(0.6875)">
+        <g id="node-storage" data-node-id="storage" data-node-label="Cloud Storage" tabindex="0" role="button" aria-label="Focus Cloud Storage, Logos, eSign &amp; Attach, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Logos, eSign &amp; Attach" data-node-tag="Capability Tokens" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
+          <title>Cloud Storage · Logos, eSign &amp; Attach · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · Capability Tokens</title>
+          <rect x="445" y="480" width="145" height="64" rx="6" class="c-mask"/>
+          <rect x="445" y="480" width="145" height="64" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(451 486) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="500" y="510" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cloud Storage</text>
-        <text data-detail="context" x="500" y="526" class="t-muted" font-size="8.4" text-anchor="middle">Logos, eSign &amp; Attachments</text>
-        <text data-detail="fine" x="500" y="536" class="t-cloud" font-size="7" text-anchor="middle">Capability Tokens</text>
+          <text data-node-label="" data-detail-anchor="" x="517.5" y="510" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cloud Storage</text>
+        <text data-detail="context" x="517.5" y="526" class="t-muted" font-size="9" text-anchor="middle">Logos, eSign &amp; Attach</text>
+        <text data-detail="fine" x="517.5" y="536" class="t-cloud" font-size="7" text-anchor="middle">Capability Tokens</text>
         </g>
 
-        <g id="node-db_quotes" data-node-id="db_quotes" data-node-label="Firestore Quotes" tabindex="0" role="button" aria-label="Focus Firestore Quotes, quotations &amp; customers, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="database" data-node-sublabel="quotations &amp; customers" data-node-tag="Denormalized Data" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
-          <title>Firestore Quotes · quotations &amp; customers · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · Denormalized Data</title>
-          <rect x="700" y="180" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="700" y="180" width="140" height="64" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 186) scale(0.6875)">
+        <g id="node-db_quotes" data-node-id="db_quotes" data-node-label="Firestore Quotes" tabindex="0" role="button" aria-label="Focus Firestore Quotes, quotes, clients, counters, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="database" data-node-sublabel="quotes, clients, counters" data-node-tag="Denorm + Q-YYMMNNN" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
+          <title>Firestore Quotes · quotes, clients, counters · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · Denorm + Q-YYMMNNN</title>
+          <rect x="720" y="180" width="148" height="64" rx="6" class="c-mask"/>
+          <rect x="720" y="180" width="148" height="64" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(726 186) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="770" y="210" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firestore Quotes</text>
-        <text data-detail="context" x="770" y="226" class="t-muted" font-size="9" text-anchor="middle">quotations &amp; customers</text>
-        <text data-detail="fine" x="770" y="236" class="t-database" font-size="7" text-anchor="middle">Denormalized Data</text>
+          <text data-node-label="" data-detail-anchor="" x="794" y="210" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firestore Quotes</text>
+        <text data-detail="context" x="794" y="226" class="t-muted" font-size="9" text-anchor="middle">quotes, clients, counters</text>
+        <text data-detail="fine" x="794" y="236" class="t-database" font-size="7" text-anchor="middle">Denorm + Q-YYMMNNN</text>
         </g>
 
-        <g id="node-db_links" data-node-id="db_links" data-node-label="Quotation Links" tabindex="0" role="button" aria-label="Focus Quotation Links, quotation_links (64-hex), Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="database" data-node-sublabel="quotation_links (64-hex)" data-node-tag="256-bit Entropy" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
-          <title>Quotation Links · quotation_links (64-hex) · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · 256-bit Entropy</title>
-          <rect x="700" y="320" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="700" y="320" width="140" height="64" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 326) scale(0.6875)">
+        <g id="node-db_links" data-node-id="db_links" data-node-label="Quotation Links" tabindex="0" role="button" aria-label="Focus Quotation Links, quotation_links (64-hex), Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="database" data-node-sublabel="quotation_links (64-hex)" data-node-tag="256-bit CSPRNG" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
+          <title>Quotation Links · quotation_links (64-hex) · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · 256-bit CSPRNG</title>
+          <rect x="720" y="320" width="148" height="64" rx="6" class="c-mask"/>
+          <rect x="720" y="320" width="148" height="64" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(726 326) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="770" y="350" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Quotation Links</text>
-        <text data-detail="context" x="770" y="366" class="t-muted" font-size="9" text-anchor="middle">quotation_links (64-hex)</text>
-        <text data-detail="fine" x="770" y="376" class="t-database" font-size="7" text-anchor="middle">256-bit Entropy</text>
+          <text data-node-label="" data-detail-anchor="" x="794" y="350" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Quotation Links</text>
+        <text data-detail="context" x="794" y="366" class="t-muted" font-size="9" text-anchor="middle">quotation_links (64-hex)</text>
+        <text data-detail="fine" x="794" y="376" class="t-database" font-size="7" text-anchor="middle">256-bit CSPRNG</text>
         </g>
 
         <g id="node-ttl_engine" data-node-id="ttl_engine" data-node-label="TTL Cleaner" tabindex="0" role="button" aria-label="Focus TTL Cleaner, Managed TTL Policy, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Managed TTL Policy" data-node-tag="Zero-Cost Sweeper" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
           <title>TTL Cleaner · Managed TTL Policy · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · Zero-Cost Sweeper</title>
-          <rect x="950" y="320" width="130" height="64" rx="6" class="c-mask"/>
-          <rect x="950" y="320" width="130" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="clock" class="semantic-sigil s-backend" transform="translate(956 326) scale(0.6875)">
+          <rect x="970" y="320" width="135" height="64" rx="6" class="c-mask"/>
+          <rect x="970" y="320" width="135" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="clock" class="semantic-sigil s-backend" transform="translate(976 326) scale(0.6875)">
             <circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1015" y="350" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">TTL Cleaner</text>
-        <text data-detail="context" x="1015" y="366" class="t-muted" font-size="9" text-anchor="middle">Managed TTL Policy</text>
-        <text data-detail="fine" x="1015" y="376" class="t-backend" font-size="7" text-anchor="middle">Zero-Cost Sweeper</text>
+          <text data-node-label="" data-detail-anchor="" x="1037.5" y="350" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">TTL Cleaner</text>
+        <text data-detail="context" x="1037.5" y="366" class="t-muted" font-size="9" text-anchor="middle">Managed TTL Policy</text>
+        <text data-detail="fine" x="1037.5" y="376" class="t-backend" font-size="7" text-anchor="middle">Zero-Cost Sweeper</text>
         </g>
 
         <g id="node-db_collab" data-node-id="db_collab" data-node-label="Live Collab" tabindex="0" role="button" aria-label="Focus Live Collab, messages &amp; notes, Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)" aria-pressed="false" data-node-kind="database" data-node-sublabel="messages &amp; notes" data-node-tag="Real-time Chat" data-node-context="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
           <title>Live Collab · messages &amp; notes · Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global) · Real-time Chat</title>
-          <rect x="700" y="460" width="140" height="64" rx="6" class="c-mask"/>
-          <rect x="700" y="460" width="140" height="64" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(706 466) scale(0.6875)">
+          <rect x="720" y="460" width="148" height="64" rx="6" class="c-mask"/>
+          <rect x="720" y="460" width="148" height="64" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(726 466) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="770" y="490" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Live Collab</text>
-        <text data-detail="context" x="770" y="506" class="t-muted" font-size="9" text-anchor="middle">messages &amp; notes</text>
-        <text data-detail="fine" x="770" y="516" class="t-database" font-size="7" text-anchor="middle">Real-time Chat</text>
+          <text data-node-label="" data-detail-anchor="" x="794" y="490" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Live Collab</text>
+        <text data-detail="context" x="794" y="506" class="t-muted" font-size="9" text-anchor="middle">messages &amp; notes</text>
+        <text data-detail="fine" x="794" y="516" class="t-database" font-size="7" text-anchor="middle">Real-time Chat</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="staff" data-edge-to="hosting" data-edge-label="HTTPS Load" data-edge-key="0" data-edge-id="staff-hosting">
-          <rect x="168.5" y="242" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="197.5" y="252" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS Load</text>
+          <rect x="177.25" y="242" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="206.25" y="252" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS Load</text>
         </g>
         <g data-detail="context" data-edge-from="customer" data-edge-to="hosting" data-edge-label="HTTPS Load" data-edge-key="1" data-edge-id="customer-hosting">
-          <rect x="131" y="350.975" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="160" y="360.975" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS Load</text>
+          <rect x="141" y="350.975" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="170" y="360.975" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS Load</text>
         </g>
         <g data-detail="context" data-edge-from="staff" data-edge-to="auth" data-edge-label="Sign-In (JWT)" data-edge-key="2" data-edge-id="staff-auth">
-          <rect x="263.8" y="165" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="300" y="175" class="t-edge-security" font-size="8" text-anchor="middle">Sign-In (JWT)</text>
+          <rect x="276.3" y="165" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="312.5" y="175" class="t-edge-security" font-size="8" text-anchor="middle">Sign-In (JWT)</text>
         </g>
-        <g data-detail="context" data-edge-from="staff" data-edge-to="api" data-edge-label="Bearer Token API" data-edge-key="3" data-edge-id="staff-api">
-          <rect x="320.6" y="255.5" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="364" y="265.5" class="t-edge-emphasis" font-size="8" text-anchor="middle">Bearer Token API</text>
+        <g data-detail="context" data-edge-from="staff" data-edge-to="api" data-edge-label="Bearer + Shield" data-edge-key="3" data-edge-id="staff-api">
+          <rect x="351.5" y="255.5" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="392.5" y="265.5" class="t-edge-emphasis" font-size="8" text-anchor="middle">Bearer + Shield</text>
         </g>
-        <g data-detail="context" data-edge-from="customer" data-edge-to="api" data-edge-label="Capability Token" data-edge-key="4" data-edge-id="customer-api">
-          <rect x="251.04999999999998" y="352" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="294.45" y="362" class="t-edge-emphasis" font-size="8" text-anchor="middle">Capability Token</text>
+        <g data-detail="context" data-edge-from="customer" data-edge-to="api" data-edge-label="Token + Shield" data-edge-key="4" data-edge-id="customer-api">
+          <rect x="267.09999999999997" y="352" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="305.7" y="362" class="t-edge-emphasis" font-size="8" text-anchor="middle">Token + Shield</text>
         </g>
         <g data-detail="context" data-edge-from="api" data-edge-to="auth" data-edge-label="Verify Token &amp; Role" data-edge-key="5" data-edge-id="api-auth">
-          <rect x="449.4" y="280" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="500" y="290" class="t-edge-security" font-size="8" text-anchor="middle">Verify Token &amp; Role</text>
+          <rect x="466.9" y="280" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="517.5" y="290" class="t-edge-security" font-size="8" text-anchor="middle">Verify Token &amp; Role</text>
         </g>
         <g data-detail="context" data-edge-from="api" data-edge-to="storage" data-edge-label="UUID Capability Token" data-edge-key="6" data-edge-id="api-storage">
-          <rect x="444.6" y="410" width="110.8" height="14" rx="3" class="c-mask"/>
-          <text x="500" y="420" class="t-edge-default" font-size="8" text-anchor="middle">UUID Capability Token</text>
+          <rect x="461.6" y="410" width="110.8" height="14" rx="3" class="c-mask"/>
+          <text x="517" y="420" class="t-edge-default" font-size="8" text-anchor="middle">UUID Capability Token</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="db_quotes" data-edge-label="Atomic Batch Write" data-edge-key="7" data-edge-id="api-quotes">
-          <rect x="586.8" y="245" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="635" y="255" class="t-edge-emphasis" font-size="8" text-anchor="middle">Atomic Batch Write</text>
+        <g data-detail="context" data-edge-from="api" data-edge-to="db_quotes" data-edge-label="Batch + Tx Counter" data-edge-key="7" data-edge-id="api-quotes">
+          <rect x="606.8" y="245" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="655" y="255" class="t-edge-emphasis" font-size="8" text-anchor="middle">Batch + Tx Counter</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="db_links" data-edge-label="Token Mint &amp; Check" data-edge-key="8" data-edge-id="api-links">
-          <rect x="539.8" y="368" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="588" y="378" class="t-edge-emphasis" font-size="8" text-anchor="middle">Token Mint &amp; Check</text>
+        <g data-detail="context" data-edge-from="api" data-edge-to="db_links" data-edge-label="CSPRNG Mint &amp; Check" data-edge-key="8" data-edge-id="api-links">
+          <rect x="556.15" y="368" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="606.75" y="378" class="t-edge-emphasis" font-size="8" text-anchor="middle">CSPRNG Mint &amp; Check</text>
         </g>
         <g data-detail="context" data-edge-from="ttl_engine" data-edge-to="db_links" data-edge-label="Purge expiresAt" data-edge-key="9" data-edge-id="ttl-links">
-          <rect x="854" y="332" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="895" y="342" class="t-edge-dashed" font-size="8" text-anchor="middle">Purge expiresAt</text>
+          <rect x="878" y="332" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="919" y="342" class="t-edge-dashed" font-size="8" text-anchor="middle">Purge expiresAt</text>
         </g>
         <g data-detail="context" data-edge-from="customer" data-edge-to="db_collab" data-edge-label="Client Rules Live Chat" data-edge-key="10" data-edge-id="customer-chat">
-          <rect x="111.00000000000001" y="489" width="115.6" height="14" rx="3" class="c-mask"/>
-          <text x="168.8" y="499" class="t-edge-default" font-size="8" text-anchor="middle">Client Rules Live Chat</text>
+          <rect x="347.49999999999994" y="466.5" width="115.6" height="14" rx="3" class="c-mask"/>
+          <text x="405.29999999999995" y="476.5" class="t-edge-default" font-size="8" text-anchor="middle">Client Rules Live Chat</text>
         </g>
         <g data-detail="context" data-edge-from="api" data-edge-to="db_collab" data-edge-label="Admin Notes &amp; Purge" data-edge-key="11" data-edge-id="api-collab">
-          <rect x="617.4" y="395.5" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="668" y="405.5" class="t-edge-default" font-size="8" text-anchor="middle">Admin Notes &amp; Purge</text>
+          <rect x="637.4" y="395.5" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="688" y="405.5" class="t-edge-default" font-size="8" text-anchor="middle">Admin Notes &amp; Purge</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
         <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)">
-          <rect data-graph-role="structural-frame-label-mask" x="194" y="102" width="382.59999999999997" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="198" y="115" class="t-cloud" font-size="9" font-weight="600">Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)</text>
+          <rect data-graph-role="structural-frame-label-mask" x="204" y="102" width="382.59999999999997" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="208" y="115" class="t-cloud" font-size="9" font-weight="600">Google Cloud Platform (GCP) — Project: bossquh (us-central1 / global)</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="security-group" data-composition-frame-label="Zero-Trust Compute &amp; Policy Boundary">
-          <rect data-graph-role="structural-frame-label-mask" x="404" y="120" width="192" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="408" y="132.42592592592592" class="t-security" font-size="8.425925925925927" font-weight="600">Zero-Trust Compute &amp; Policy Boundary</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="security-group" data-composition-frame-label="Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary">
+          <rect data-graph-role="structural-frame-label-mask" x="394.241919883871" y="120" width="246.51616023225804" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="398.241919883871" y="131.58064616129033" class="t-security" font-size="7.580646161290322" font-weight="600">Zero-Trust Compute, RBAC &amp; Defense-in-Depth Boundary</text>
         </g>
 
         <!-- Legend -->
@@ -5455,36 +5455,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>Zero-Trust Compute &amp; Cloud Run</h3>
+          <h3>Zero-Trust &amp; DevSecOps Runtime (v1.6.0)</h3>
         </div>
         <ul>
-          <li>Cloud Run bossquh-api runs isolated container with Scale-to-Zero efficiency</li>
-          <li>Endpoints protected by strict RBAC middleware (requireAdmin) and Firebase ID token verification</li>
-          <li>Public access strictly scoped to capability-tokenized endpoints (/verify-link, /customer-action)</li>
+          <li>Cloud Run runs non-root node:22.23.4-alpine (Scale-to-Zero, min=0/max=2) with brotli-libs security updates</li>
+          <li>Pipeline defenseInDepthSecurityMiddleware enforces brotliShield (415), payloadSizeGuard (1MB/413) &amp; headerSanitizer</li>
+          <li>SSRF/traversal guards (safeUrl, safeHttp 10MB stream limit, safePath) and direct CSPRNG cryptoEntropy</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>Firestore Architecture &amp; Data Contract</h3>
+          <h3>Firestore Contract, Counters &amp; Chunking</h3>
         </div>
         <ul>
-          <li>Write-Time Denormalization copies customer metadata into quotation._denormalized to eliminate N+1 queries</li>
-          <li>Batch chunking (CHUNK_SIZE = 400) guarantees safe customer synchronizations within Firestore limits</li>
-          <li>Serverless Firestore TTL engine automatically purges expired quotation_links with zero compute cost</li>
+          <li>Transactional counters/quotations_YYYYMM generate collision-free sequential quotationNumber (Q-YYMMNNN)</li>
+          <li>6-field Write-Time Denormalization (incl. phone, showEmailOnPdf, showPhoneOnPdf) eliminates N+1 queries</li>
+          <li>Batch chunking (CHUNK_SIZE = 400) syncs customer updates safely while TTL sweeps expired quotation_links</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>Security &amp; Capability Storage</h3>
+          <h3>Storage Security &amp; Adaptive 1-Page A4 PDF (v1.7.0)</h3>
         </div>
         <ul>
-          <li>Client writes to Firestore collections blocked entirely except strictly scoped /messages subcollection</li>
-          <li>Cloud Storage disables public bucket ACLs; files secured via unguessable UUID download tokens</li>
-          <li>Terminal state immutability (APPROVED, REJECTED, EXPIRED) locked at the database and API layer</li>
+          <li>No public bucket ACLs; logos, eSign &amp; attachments secured with rotatable UUID firebaseStorageDownloadTokens</li>
+          <li>Adaptive 3-tier layout engine (standard, compact, dense) fits 1-15 items onto 1 A4 page with scrollHeight guard</li>
+          <li>buildQuotationPDF() captures unscaled 794x1123 pages at 2x PNG resolution with balanced multi-page fallback</li>
         </ul>
       </div>
     </div>

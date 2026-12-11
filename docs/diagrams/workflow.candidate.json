@@ -2,9 +2,10 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "Bossquh CRM — Quotation Workflow & Governance",
-    "subtitle": "Cross-Role Lifecycle Workflow: Sales Draft, 7-Step Link Verification, Customer Decision & State Locking",
+    "title": "Bossquh CRM — Quotation Workflow & Governance (v1.7.0)",
+    "subtitle": "Cross-Role Lifecycle: Transactional Numbering, DevSecOps Shield, 7-Step Verify, 1-Page A4 PDF & State Lock",
     "output": "frontend/public/diagrams/workflow.html",
+    "viewBox": [1080, 660],
     "animation": "trace",
     "visual_preset": "signal-flow",
     "quality_profile": "showcase"
@@ -13,29 +14,29 @@
     { "id": "staff", "label": "Internal Staff / Sales" },
     { "id": "api", "label": "Cloud Run API (bossquh-api)" },
     { "id": "customer", "label": "Customer / Recipient" },
-    { "id": "guard", "label": "Firestore TTL & Integrity Guard", "variant": "exception" }
+    { "id": "guard", "label": "Security Shield, TTL & State Guard", "variant": "exception" }
   ],
   "phases": [
-    { "id": "draft_phase", "label": "Phase 1: Draft & Link Minting", "fromCol": 0, "toCol": 1 },
-    { "id": "verify_phase", "label": "Phase 2: Access & 7-Step Verify", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "draft_phase", "label": "Phase 1: Draft, Tx & Link Minting", "fromCol": 0, "toCol": 1 },
+    { "id": "verify_phase", "label": "Phase 2: Shield, 7-Step & A4 PDF", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
     { "id": "decision_phase", "label": "Phase 3: Decision & State Lock", "fromCol": 4, "toCol": 5 }
   ],
   "mainPath": ["create_draft", "mint_token", "open_url", "verify_token", "customer_action", "atomic_commit"],
   "nodes": [
-    { "id": "create_draft", "lane": "staff", "col": 0, "type": "frontend", "label": "Draft Quotation", "sublabel": "items, customer, remarks", "width": 136 },
-    { "id": "mint_token", "lane": "api", "col": 1, "type": "backend", "label": "Denormalize & Mint", "sublabel": "atomic batch to SENT", "tag": "256-bit Token", "width": 136 },
-    { "id": "open_url", "lane": "customer", "col": 2, "type": "external", "label": "Open /q/:token", "sublabel": "customer device", "width": 136 },
-    { "id": "verify_token", "lane": "api", "col": 3, "type": "security", "label": "7-Step Verify", "sublabel": "TTL, revoked & status", "tag": "gate", "width": 136 },
-    { "id": "customer_action", "lane": "customer", "col": 4, "type": "external", "label": "Approve / Reject", "sublabel": "review & submit note", "width": 136 },
-    { "id": "gate_blocked", "lane": "guard", "col": 4, "type": "security", "label": "Access Blocked", "sublabel": "404 / 410 response", "tag": "expired/revoked", "width": 136 },
-    { "id": "atomic_commit", "lane": "api", "col": 5, "type": "backend", "label": "Atomic Commit", "sublabel": "status, note & counter", "tag": "WriteBatch", "width": 136 },
-    { "id": "terminal_lock", "lane": "guard", "col": 5, "type": "database", "label": "Terminal Locked", "sublabel": "immutable state (409)", "tag": "immutable", "width": 136 }
+    { "id": "create_draft", "lane": "staff", "col": 0, "type": "frontend", "label": "Draft Quotation", "sublabel": "items, disc, date, eSign", "width": 158 },
+    { "id": "mint_token", "lane": "api", "col": 1, "type": "backend", "label": "Tx, Denorm & Mint", "sublabel": "Q-YYMMNNN + 256-bit link", "tag": "Tx + WriteBatch", "width": 158 },
+    { "id": "open_url", "lane": "customer", "col": 2, "type": "external", "label": "Open /q/:token", "sublabel": "A4 1-page + /q/:token", "width": 158 },
+    { "id": "verify_token", "lane": "api", "col": 3, "type": "security", "label": "Shield & 7-Step", "sublabel": "415/413 + TTL/status", "tag": "security gate", "width": 158 },
+    { "id": "customer_action", "lane": "customer", "col": 4, "type": "external", "label": "PDF & Decision", "sublabel": "export PDF / APPROVE", "width": 158 },
+    { "id": "gate_blocked", "lane": "guard", "col": 4, "type": "security", "label": "Access Blocked", "sublabel": "404 / 409 / 410 / 415", "tag": "policy gate", "width": 158 },
+    { "id": "atomic_commit", "lane": "api", "col": 5, "type": "backend", "label": "Atomic Commit", "sublabel": "status, note & counter", "tag": "WriteBatch", "width": 158 },
+    { "id": "terminal_lock", "lane": "guard", "col": 5, "type": "database", "label": "Terminal Locked", "sublabel": "immutable state (409)", "tag": "immutable", "width": 158 }
   ],
   "edges": [
-    { "id": "e1", "from": "create_draft", "to": "mint_token", "label": "POST /generate-link", "variant": "emphasis" },
+    { "id": "e1", "from": "create_draft", "to": "mint_token", "label": "POST /quotations & link", "variant": "emphasis" },
     { "id": "e2", "from": "mint_token", "to": "open_url", "label": "share URL", "variant": "default" },
     { "id": "e3", "from": "open_url", "to": "verify_token", "label": "GET /verify-link", "variant": "emphasis" },
-    { "id": "e4", "from": "verify_token", "to": "gate_blocked", "label": "TTL / revoked fail", "variant": "security", "role": "error" },
+    { "id": "e4", "from": "verify_token", "to": "gate_blocked", "label": "shield / TTL / status fail", "variant": "security", "role": "error" },
     { "id": "e5", "from": "verify_token", "to": "customer_action", "label": "valid (200 OK)", "variant": "emphasis" },
     { "id": "e6", "from": "customer_action", "to": "atomic_commit", "label": "POST /customer-action", "variant": "emphasis" },
     { "id": "e7", "from": "gate_blocked", "to": "terminal_lock", "label": "auto purge / expired", "variant": "security" },
@@ -44,22 +45,22 @@
   "cards": [
     {
       "dot": "emerald",
-      "title": "Unmistakable Happy Path",
+      "title": "Happy Path & Adaptive Single-Page PDF",
       "items": [
-        "Draft created with server-side customer denormalization to prevent N+1 queries",
-        "Staff requests capability token with validity period (1-90 days), updating status to SENT",
-        "Customer opens link, completes 7-step verification, reviews quotation, and submits approval",
-        "API commits decision atomically using Firestore WriteBatch and transitions to immutable terminal state"
+        "POST /quotations assigns Q-YYMMNNN atomically via counters transaction and writes 6-field _denormalized",
+        "Staff generates 256-bit capability token (1-90 days), moving DRAFT to SENT in one WriteBatch",
+        "Customer views Adaptive 1-Page A4 sheet (standard/compact/dense), exports 2x PNG PDF, and submits APPROVE/REJECT",
+        "API commits status, note, and accessCount via WriteBatch and locks terminal state permanently"
       ]
     },
     {
       "dot": "rose",
-      "title": "Exception & Policy Gates",
+      "title": "DevSecOps Shield, RBAC & Integrity Gates",
       "items": [
-        "Links beyond expiresAt or manually revoked return HTTP 410 (LINK_EXPIRED / LINK_REVOKED)",
-        "Missing links or purged tokens return HTTP 404 (LINK_NOT_FOUND)",
-        "Already actioned quotations return HTTP 409 (ALREADY_ACTIONED)",
-        "Terminal state documents strictly reject any subsequent PUT/UPDATE mutations"
+        "brotliShield rejects Content-Encoding: br (HTTP 415) and payloadSizeGuard caps mutations at 1MB (HTTP 413)",
+        "Expired or revoked tokens return HTTP 410 (LINK_EXPIRED / LINK_REVOKED); purged tokens return HTTP 404",
+        "Already actioned quotations reject retries with HTTP 409 (ALREADY_ACTIONED)",
+        "Terminal documents reject any PUT update (HTTP 409 TERMINAL_STATE_LOCKED); RBAC enforces ADMIN-only routes"
       ]
     }
   ]
