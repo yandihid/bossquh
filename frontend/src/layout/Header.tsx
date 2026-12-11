@@ -28,8 +28,20 @@ function useBreadcrumbs() {
       return crumbs;
     }
 
-    if (pathname === '/internal/new') {
-      crumbs.push({ label: 'Buat Penawaran', path: '/internal/new' });
+    const staticRouteLabels: Record<string, string> = {
+      '/internal/new': 'Buat Penawaran',
+      '/internal/customers': 'Customers',
+      '/internal/users': 'Users',
+      '/internal/settings': 'Pengaturan Branding',
+      '/internal/architecture': 'System Architecture',
+    };
+
+    const normalizedPath = pathname.endsWith('/') && pathname.length > 1
+      ? pathname.slice(0, -1)
+      : pathname;
+
+    if (staticRouteLabels[normalizedPath]) {
+      crumbs.push({ label: staticRouteLabels[normalizedPath], path: normalizedPath });
       return crumbs;
     }
 

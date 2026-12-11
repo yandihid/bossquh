@@ -144,16 +144,16 @@ export function QuotationForm() {
     }
   }, [fetchCustomers, fetchSettings, isEdit, quotations.length, fetchQuotations]);
 
-  // Pre-fill new quotation terms from global Settings once fetched (unless user edited them)
-  useEffect(() => {
-    if (!isEdit && !termsTouched && settings?.termsAndConditions?.length) {
-      setTermsAndConditions(resolveTermsAndConditions(undefined, settings.termsAndConditions));
-    }
-  }, [isEdit, termsTouched, settings]);
-
   // ── Pre-fill form if editing ──
   const quotation = isEdit ? quotations.find((q) => q.docId === id) : null;
   const [initialized, setInitialized] = useState(false);
+
+  useEffect(() => {
+    const hasCustomTerms = isEdit && Boolean(quotation?.termsAndConditions?.length);
+    if (!hasCustomTerms && !termsTouched && settings?.termsAndConditions?.length) {
+      setTermsAndConditions(resolveTermsAndConditions(undefined, settings.termsAndConditions));
+    }
+  }, [isEdit, quotation?.termsAndConditions, termsTouched, settings]);
 
   useEffect(() => {
     if (isEdit && quotation && customers.length > 0 && !initialized) {
